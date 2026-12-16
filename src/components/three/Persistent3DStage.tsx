@@ -670,10 +670,12 @@ function CameraController({
 export function Persistent3DStage({
   sceneState,
   isMobile,
+  isLight = false,
   onReady,
 }: {
   sceneState: React.MutableRefObject<PersistentSceneState>
   isMobile: boolean
+  isLight?: boolean
   onReady?: () => void
 }) {
   const [mounted, setMounted] = useState(false)
@@ -726,10 +728,11 @@ export function Persistent3DStage({
       </Canvas>
 
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none transition-all duration-500"
         style={{
-          background:
-            'radial-gradient(circle at 50% 42%, transparent 20%, rgba(5,7,10,0.62) 78%, rgba(5,7,10,0.95) 100%)',
+          background: isLight
+            ? 'radial-gradient(circle at 50% 42%, transparent 18%, rgba(244,247,251,0.58) 76%, rgba(244,247,251,0.92) 100%)'
+            : 'radial-gradient(circle at 50% 42%, transparent 20%, rgba(5,7,10,0.62) 78%, rgba(5,7,10,0.95) 100%)',
         }}
       />
     </div>

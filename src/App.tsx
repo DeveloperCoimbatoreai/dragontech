@@ -26,6 +26,21 @@ function AppShell() {
   const [isMobile, setIsMobile] = useState(false)
   const [quoteOpen, setQuoteOpen] = useState(false)
   const [quotePreset, setQuotePreset] = useState<string | null>(null)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('dragon-theme')
+    return saved === 'light' ? 'light' : 'dark'
+  })
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.remove('dark', 'light')
+    root.classList.add(theme)
+    localStorage.setItem('dragon-theme', theme)
+  }, [theme])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  }, [])
 
   const lenisRef = useRef<Lenis | null>(null)
   const sceneState = useRef<PersistentSceneState>({
@@ -120,10 +135,11 @@ function AppShell() {
       <Persistent3DStage
         sceneState={sceneState}
         isMobile={isMobile}
+        isLight={theme === 'light'}
         onReady={() => setSceneReady(true)}
       />
 
-      <Navbar onOpenQuote={() => openQuote()} />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} onOpenQuote={() => openQuote()} />
 
       <main className="relative z-10 min-h-screen">
         <Routes>

@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 
 interface NavbarProps {
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
   onOpenQuote: () => void
 }
 
@@ -14,7 +16,7 @@ const NAV_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
-export function Navbar({ onOpenQuote }: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, onOpenQuote }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [magPos, setMagPos] = useState({ x: 0, y: 0 })
   const btnRef = useRef<HTMLButtonElement>(null)
@@ -62,8 +64,28 @@ export function Navbar({ onOpenQuote }: NavbarProps) {
             ))}
           </div>
 
-          {/* Magnetic Get a Quote CTA + Mobile Toggle */}
-          <div className="flex items-center gap-3">
+          {/* Daylight / Night Switch + Magnetic Get a Quote CTA + Mobile Toggle */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === 'dark' ? 'Switch to Daylight Mode' : 'Switch to Night Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Daylight Mode' : 'Switch to Night Mode'}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.05] hover:bg-emerald-500/15 border border-white/[0.1] hover:border-emerald-400/40 text-xs font-mono-tech uppercase tracking-wider text-slate-300 hover:text-emerald-300 transition-all cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <>
+                  <Sun className="w-4 h-4 text-amber-300" />
+                  <span className="hidden lg:inline">Day</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-4 h-4 text-slate-700" />
+                  <span className="hidden lg:inline">Night</span>
+                </>
+              )}
+            </button>
+
             <button
               ref={btnRef}
               onMouseMove={handleMagneticMove}
