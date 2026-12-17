@@ -2,497 +2,474 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ArrowUpRight, CheckCircle2, Quote } from 'lucide-react'
 import {
-  Activity,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronDown,
-  Cloud,
-  Cpu,
-  HardDrive,
-  Lock,
-  Mail,
-  Network,
-  Quote,
-  Radio,
-  Server,
-  Shield,
-  ShieldAlert,
-  ShieldCheck,
-  Terminal,
-} from 'lucide-react'
-import {
-  CORE_SERVICES,
-  ENTERPRISE_PRODUCTS,
-  FEATURED_TESTIMONIAL,
-  TRUST_METRICS,
-  TRUST_PILLARS,
-  type ProductItem,
-} from '../data/companyData'
-import type { PersistentSceneState } from '../components/three/Persistent3DStage'
-import { ProductHardwareCanvas } from '../components/three/ProductHardwareCanvas'
+  CLIENT_TESTIMONIAL,
+  DRAGON_COMPANY,
+  MARQUEE_ITEMS,
+  PILLARS,
+  PRODUCT_FAMILIES,
+  SERVICE_LAYERS,
+} from '../data/dragonData'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const SERVICE_ICONS: Record<string, typeof Server> = {
-  infrastructure: Server,
-  cloud: Cloud,
-  security: Shield,
-  systems: Cpu,
-  communications: Radio,
-}
-
-const PRODUCT_ICONS: Record<ProductItem['id'], typeof HardDrive> = {
-  servers: HardDrive,
-  network: Network,
-  email: Mail,
-  endpoint: ShieldCheck,
-}
-
 interface HomePageProps {
-  sceneState: React.MutableRefObject<PersistentSceneState>
-  onOpenQuote: (preset?: string) => void
+  onHeaderDarkChange: (isDark: boolean) => void
 }
 
-export function HomePage({ sceneState, onOpenQuote }: HomePageProps) {
-  const ch2Ref = useRef<HTMLElement>(null)
-  const ch3Ref = useRef<HTMLElement>(null)
-  const ch4Ref = useRef<HTMLElement>(null)
-  const [phase, setPhase] = useState<'chaos' | 'intercept' | 'locked'>('chaos')
-  const [progressPct, setProgressPct] = useState(0)
-  const [hoveredService, setHoveredService] = useState<string | null>(null)
-  const [previewProduct, setPreviewProduct] = useState<ProductItem['id']>('servers')
+export function HomePage({ onHeaderDarkChange }: HomePageProps) {
+  const heroRef = useRef<HTMLElement>(null)
+  const heroMediaRef = useRef<HTMLDivElement>(null)
+  const heroTextRef = useRef<HTMLDivElement>(null)
+  const disassemblyRef = useRef<HTMLElement>(null)
+  const horizWrapRef = useRef<HTMLElement>(null)
+  const horizTrackRef = useRef<HTMLDivElement>(null)
+
+  const [activeSplitIdx, setActiveSplitIdx] = useState(0)
 
   useEffect(() => {
-    const el = ch2Ref.current
-    if (!el) return
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top top',
-        end: '+=150%',
-        pin: window.innerWidth >= 1024,
-        scrub: 0.6,
-        onUpdate: (self) => {
-          const p = self.progress
-          sceneState.current.chapter2Progress = p
-          setProgressPct(Math.round(p * 100))
-          setPhase(p < 0.35 ? 'chaos' : p < 0.72 ? 'intercept' : 'locked')
-        },
-        onLeave: () => {
-          sceneState.current.chapter2Progress = 1
-        },
-        onLeaveBack: () => {
-          sceneState.current.chapter2Progress = 0
-        },
-      })
-    }, ch2Ref)
+    const mm = gsap.matchMedia()
 
-    return () => ctx.revert()
-  }, [sceneState])
+    // Desktop-only scroll animations (keeps mobile native scrolling silky smooth)
+    mm.add('(min-width: 1024px)', () => {
+      // 1. Hero trailing-to-center scroll animation
+      if (heroRef.current && heroMediaRef.current && heroTextRef.current) {
+        gsap.to(heroMediaRef.current, {
+          xPercent: -42,
+          scale: 1.08,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.7,
+          },
+        })
+        gsap.to(heroTextRef.current, {
+          y: -60,
+          opacity: 0.15,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: '70% top',
+            scrub: 0.7,
+          },
+        })
+      }
 
-  useEffect(() => {
-    const el3 = ch3Ref.current
-    const el4 = ch4Ref.current
-    const obs3 = new IntersectionObserver(
-      ([entry]) => {
-        sceneState.current.chapter3Active = entry.isIntersecting
-        if (!entry.isIntersecting) {
-          sceneState.current.hoveredServiceId = null
-          setHoveredService(null)
-        }
-      },
-      { threshold: 0.25 }
-    )
-    const obs4 = new IntersectionObserver(
-      ([entry]) => {
-        sceneState.current.chapter4Active = entry.isIntersecting
-      },
-      { threshold: 0.25 }
-    )
-    if (el3) obs3.observe(el3)
-    if (el4) obs4.observe(el4)
+      // 2. Scroll-Scrubbed Horizontal Track (Products)
+      if (horizWrapRef.current && horizTrackRef.current) {
+        const track = horizTrackRef.current
+        const getScrollAmount = () => -(track.scrollWidth - window.innerWidth + 96)
+
+        gsap.to(track, {
+          x: getScrollAmount,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: horizWrapRef.current,
+            start: 'top top',
+            end: () => `+=${Math.abs(getScrollAmount())}`,
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        })
+      }
+    })
+
+    // Adaptive header color on dark Disassembly section (all viewports)
+    const headerTrigger = disassemblyRef.current
+      ? ScrollTrigger.create({
+          trigger: disassemblyRef.current,
+          start: 'top 12%',
+          end: 'bottom 12%',
+          onEnter: () => onHeaderDarkChange(true),
+          onEnterBack: () => onHeaderDarkChange(true),
+          onLeave: () => onHeaderDarkChange(false),
+          onLeaveBack: () => onHeaderDarkChange(false),
+        })
+      : null
+
     return () => {
-      obs3.disconnect()
-      obs4.disconnect()
+      onHeaderDarkChange(false)
+      headerTrigger?.kill()
+      mm.revert()
     }
-  }, [sceneState])
+  }, [onHeaderDarkChange])
+
+  // Sticky Split-Screen Scroll-Synced Visual Swap observer
+  useEffect(() => {
+    const els = document.querySelectorAll('[data-split-index]')
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-split-index'))
+            if (!Number.isNaN(idx)) setActiveSplitIdx(idx)
+          }
+        })
+      },
+      { rootMargin: '-35% 0px -35% 0px', threshold: 0.1 }
+    )
+    els.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
+  }, [])
 
   return (
-    <div>
-      {/* CHAPTER 1: HERO */}
-      <section className="relative z-10 min-h-screen flex flex-col justify-between pt-28 pb-10 site-container">
-        <div className="my-auto max-w-3xl">
-          <h1 className="font-display text-4xl sm:text-5xl lg:text-[64px] font-bold leading-[1.05] text-white tracking-tight mb-6">
-            Seamless{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-200 to-slate-100">
-              IT Integration
-            </span>{' '}
-            for Every Industry.
-          </h1>
-
-          <p className="text-base sm:text-lg lg:text-[19px] leading-relaxed text-slate-300/90 max-w-2xl mb-10 font-light">
-            From enterprise virtualization and zero-trust cloud solutions to ISO 27001:2002-aligned
-            cybersecurity, our in-house engineers keep your operations reliable, scalable, and
-            continuously defended.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              to="/contact"
-              className="btn-primary-glow inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg text-sm sm:text-base"
-            >
-              <span>Get a Tailored Quote</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <Link
-              to="/services"
-              className="glass-panel glass-panel-hover inline-flex items-center gap-2 px-6 py-3.5 rounded-lg text-sm sm:text-base font-medium text-slate-100"
-            >
-              <span>Explore Services</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="pt-12 mt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-tech text-xs tracking-wider text-slate-400">
-            <span className="text-emerald-400 uppercase flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow" />
-              Active Enterprise Hubs
-            </span>
-            <span className="text-slate-600 hidden sm:inline">/</span>
-            <span className="text-slate-200">CHENNAI</span>
-            <span className="text-slate-600">&bull;</span>
-            <span className="text-slate-200">HYDERABAD</span>
-            <span className="text-slate-600">&bull;</span>
-            <span className="text-slate-200">BANGALORE</span>
-          </div>
-
-          <a
-            href="#narrative"
-            className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.18em] text-slate-400 hover:text-emerald-300 transition-colors"
-          >
-            <span>Scroll to Initialize</span>
-            <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
-          </a>
-        </div>
-      </section>
-
-      {/* CHAPTER 2: SECURITY & RELIABILITY NARRATIVE */}
+    <div className="bg-[#F4F5F7] text-[#0E1116]">
+      {/* =========================================================
+          1. HERO SECTION — Trailing 4K Visual Animating to Center
+          ========================================================= */}
       <section
-        id="narrative"
-        ref={ch2Ref}
-        className="relative z-10 min-h-screen flex items-center py-24 site-container"
+        ref={heroRef}
+        className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden swiss-grid-light"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="font-mono-tech text-xs tracking-[0.16em] uppercase text-cyan-400">
-              SECURITY &amp; RELIABILITY ARCHITECTURE
+        <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
+          {/* Left Editorial Headline (No buttons, no act numbers) */}
+          <div ref={heroTextRef} className="lg:col-span-6 relative z-10">
+            <div className="inline-flex items-center gap-2.5 font-mono-tech text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#525B68] mb-6">
+              <span className="w-2 h-2 rounded-full bg-[#E11D48]" />
+              <span>ISO 27001:2002 &bull; CHENNAI | HYDERABAD | BANGALORE</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.1]">
-              Eliminating Downtime in a Complex Digital World.
-            </h2>
-            <p className="text-slate-300 text-base sm:text-lg leading-relaxed font-light">
-              With over a decade of field-proven enterprise engineering, Dragon TechSolutions turns
-              vulnerable legacy setups into continuously monitored, zero-risk IT environments
-              through strategic IT audits, proactive monitoring, and custom architecture.
+
+            <h1 className="font-syne text-5xl sm:text-6xl lg:text-[74px] font-bold leading-[0.98] tracking-tight text-[#0E1116] mb-7">
+              Seamless IT Integration for Every Industry.
+            </h1>
+
+            <p className="text-base sm:text-lg lg:text-xl text-[#525B68] max-w-xl leading-relaxed font-normal">
+              Enterprise virtualization, hybrid cloud resilience, and ISO 27001:2002-certified
+              security engineered by our in-house architects for over a decade.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="glass-panel rounded-xl p-4">
-                <div className="font-mono-tech text-[11px] uppercase tracking-wider text-emerald-400 mb-1.5">
-                  Strategic IT Audits
-                </div>
-                <p className="text-sm text-slate-300/90 leading-relaxed">
-                  Forensic topology diagnostics uncovering single points of failure and ISO
-                  27001:2002 compliance gaps.
-                </p>
-              </div>
-              <div className="glass-panel rounded-xl p-4">
-                <div className="font-mono-tech text-[11px] uppercase tracking-wider text-cyan-400 mb-1.5">
-                  Continuous Monitoring
-                </div>
-                <p className="text-sm text-slate-300/90 leading-relaxed">
-                  24/7 NOC &amp; SOC telemetry engineered to intercept anomalies before they affect
-                  business continuity.
-                </p>
-              </div>
-            </div>
           </div>
 
-          <div className="lg:col-span-5 lg:col-start-8">
-            <div className="glass-panel rounded-2xl p-6 space-y-5">
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
-                <span className="font-mono-tech text-xs uppercase tracking-widest text-slate-400">
-                  DEFENSE TELEMETRY
+          {/* Right Trailing 4K Real Image -> Glides to Center on Scroll */}
+          <div ref={heroMediaRef} className="lg:col-span-6 relative z-20 will-change-transform">
+            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-[#0E1116]/10 aspect-[16/11] bg-[#0E1116]">
+              <img
+                src={DRAGON_COMPANY.heroImage}
+                alt="Dragon TechSolutions Enterprise Data Center Architecture"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E1116]/50 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-white font-mono-tech text-[11px] uppercase tracking-widest">
+                <span>ENTERPRISE DATA CORE</span>
+                <span className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#E11D48]" />
+                  99.98% UPTIME
                 </span>
-                <span className="font-mono-tech text-xs text-emerald-400">
-                  SYNC {String(progressPct).padStart(3, '0')}%
-                </span>
-              </div>
-
-              <div className="space-y-3">
-                <div
-                  className={`flex items-start gap-3.5 p-3.5 rounded-xl border transition-all ${
-                    phase === 'chaos'
-                      ? 'bg-red-500/10 border-red-500/40 text-white'
-                      : 'bg-white/[0.02] border-white/[0.05] text-slate-500'
-                  }`}
-                >
-                  <ShieldAlert className={`w-4 h-4 mt-0.5 shrink-0 ${phase === 'chaos' ? 'text-red-400' : 'text-slate-600'}`} />
-                  <div>
-                    <div className="font-mono-tech text-xs uppercase tracking-wider">Legacy Fragmentation</div>
-                    <p className="text-xs mt-1 opacity-85">Unmanaged endpoints and unencrypted lateral traffic.</p>
-                  </div>
-                </div>
-                <div
-                  className={`flex items-start gap-3.5 p-3.5 rounded-xl border transition-all ${
-                    phase === 'intercept'
-                      ? 'bg-cyan-500/10 border-cyan-400/40 text-white'
-                      : 'bg-white/[0.02] border-white/[0.05] text-slate-500'
-                  }`}
-                >
-                  <Activity className={`w-4 h-4 mt-0.5 shrink-0 ${phase === 'intercept' ? 'text-cyan-400' : 'text-slate-600'}`} />
-                  <div>
-                    <div className="font-mono-tech text-xs uppercase tracking-wider">Telemetry Interception</div>
-                    <p className="text-xs mt-1 opacity-85">Deep packet inspection and automated anomaly quarantine.</p>
-                  </div>
-                </div>
-                <div
-                  className={`flex items-start gap-3.5 p-3.5 rounded-xl border transition-all ${
-                    phase === 'locked'
-                      ? 'bg-emerald-500/10 border-emerald-400/45 text-white'
-                      : 'bg-white/[0.02] border-white/[0.05] text-slate-500'
-                  }`}
-                >
-                  <Lock className={`w-4 h-4 mt-0.5 shrink-0 ${phase === 'locked' ? 'text-emerald-400' : 'text-slate-600'}`} />
-                  <div>
-                    <div className="font-mono-tech text-xs uppercase tracking-wider">Armored Hexagonal Shield</div>
-                    <p className="text-xs mt-1 opacity-85">ISO 27001:2002-aligned perimeter locked for 24/7 uptime.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="h-1 w-full bg-white/[0.06] rounded-full overflow-hidden">
-                <div
-                  className="h-full transition-all duration-150"
-                  style={{
-                    width: `${Math.max(8, progressPct)}%`,
-                    background:
-                      phase === 'chaos' ? '#ef4444' : phase === 'intercept' ? '#06b6d4' : '#10b981',
-                  }}
-                />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* CHAPTER 3: WHAT WE DO — CORE SERVICES PREVIEW */}
-      <section ref={ch3Ref} className="relative z-10 py-28 site-container">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-          <div className="max-w-2xl">
-            <div className="font-mono-tech text-xs tracking-[0.16em] uppercase text-emerald-400 mb-3">
-              WHAT WE DO
+      {/* =========================================================
+          2. CONTINUOUS INFINITE MARQUEE
+          ========================================================= */}
+      <div className="bg-[#0E1116] text-white py-5 overflow-hidden border-y border-white/10">
+        <div className="animate-marquee flex items-center gap-12">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <div
+              key={idx}
+              className="flex items-center gap-12 font-mono-tech text-xs sm:text-sm uppercase tracking-[0.22em] text-slate-300 whitespace-nowrap"
+            >
+              <span>{item}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48]" />
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.08]">
-              Core Enterprise IT Services.
-            </h2>
-          </div>
-          <Link
-            to="/services"
-            className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-emerald-300 hover:text-emerald-200"
-          >
-            <span>Explore Full Capabilities</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          ))}
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {CORE_SERVICES.map((service) => {
-            const Icon = SERVICE_ICONS[service.id] ?? Server
-            const isFocused = hoveredService === service.id
-            return (
+      {/* =========================================================
+          3. THE DISASSEMBLY — 4K Card Grid (No Layer Subtitles)
+          ========================================================= */}
+      <section
+        ref={disassemblyRef}
+        className="bg-[#0E1116] text-white py-28 swiss-grid-dark"
+      >
+        <div className="site-container">
+          <div className="max-w-3xl mb-14">
+            <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
+              THE DISASSEMBLY
+            </div>
+            <h2 className="font-syne text-4xl sm:text-5xl font-bold leading-[1.04] mb-5">
+              Eliminating Downtime Through Precision Engineering.
+            </h2>
+            <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-light">
+              With over a decade of in-house expertise, Dragon TechSolutions executes forensic
+              Strategic IT Audits and proactive 24/7 monitoring—transforming fragmented setups into
+              resilient enterprise infrastructure.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SERVICE_LAYERS.map((service) => (
               <Link
                 key={service.id}
-                to={`/services#${service.id}`}
-                onMouseEnter={() => {
-                  setHoveredService(service.id)
-                  sceneState.current.hoveredServiceId = service.id
-                }}
-                onMouseLeave={() => {
-                  setHoveredService(null)
-                  sceneState.current.hoveredServiceId = null
-                }}
-                className={`${service.spanClass} group glass-panel glass-panel-hover rounded-2xl p-6 sm:p-7 flex flex-col justify-between ${
-                  isFocused ? 'border-emerald-400/50 bg-[#0c141d]/85' : ''
-                }`}
+                to="/services"
+                className="group rounded-2xl overflow-hidden bg-[#151A22] border border-white/10 hover:border-[#E11D48] transition-all flex flex-col"
               >
-                <div className="flex items-start justify-between gap-4 mb-6">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="font-mono-tech text-[11px] tracking-[0.14em] text-slate-400 uppercase">
-                      {service.code}
-                    </span>
+                <div className="aspect-[16/10] overflow-hidden bg-[#0E1116]">
+                  <img
+                    src={service.image}
+                    alt={service.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-display text-xl font-bold text-white mb-2 group-hover:text-[#E11D48] transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">{service.shortDesc}</p>
                   </div>
-                  <span className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                    {service.metric}
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-white mb-2.5 group-hover:text-emerald-200 transition-colors">
-                    {service.title}
-                  </h3>
-                  <p className="text-sm text-slate-300/85 leading-relaxed mb-5">
-                    {service.shortDesc}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] text-xs font-mono-tech uppercase tracking-wider text-slate-400 group-hover:text-emerald-300">
-                  <span>View Architecture</span>
-                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <div className="pt-4 mt-5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-wider text-slate-300">
+                    <span>Explore Capability</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#E11D48]" />
+                  </div>
                 </div>
               </Link>
-            )
-          })}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* CHAPTER 4: OUR PRODUCTS — ENTERPRISE SUITE PREVIEW */}
-      <section ref={ch4Ref} className="relative z-10 py-28 site-container">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <div className="font-mono-tech text-xs tracking-[0.16em] uppercase text-cyan-400 mb-3">
-              OUR PRODUCTS
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.08]">
-              Enterprise Hardware &amp; Software Suite.
-            </h2>
+      {/* =========================================================
+          4. STICKY SPLIT-SCREEN WITH SCROLL-SYNCED VISUAL SWAP
+          ========================================================= */}
+      <section className="py-28 site-container">
+        <div className="max-w-2xl mb-16">
+          <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
+            MODULAR CAPABILITIES
           </div>
-          <Link
-            to="/products"
-            className="btn-primary-glow inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm"
-          >
-            <span>View Full Catalog</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <h2 className="font-syne text-4xl sm:text-5xl font-bold leading-[1.04]">
+            Engineered Across Every Layer of Your Enterprise.
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-6">
-            <ProductHardwareCanvas activeId={previewProduct} />
-          </div>
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {ENTERPRISE_PRODUCTS.map((product) => {
-              const Icon = PRODUCT_ICONS[product.id]
-              const active = previewProduct === product.id
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Scrollable Text Blocks */}
+          <div className="lg:col-span-5 space-y-16">
+            {SERVICE_LAYERS.map((srv, idx) => {
+              const active = activeSplitIdx === idx
               return (
                 <div
-                  key={product.id}
-                  onMouseEnter={() => setPreviewProduct(product.id)}
-                  onClick={() => setPreviewProduct(product.id)}
-                  className={`p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
+                  key={srv.id}
+                  data-split-index={idx}
+                  className={`p-7 rounded-2xl border transition-all duration-300 ${
                     active
-                      ? 'bg-emerald-500/10 border-emerald-400/50'
-                      : 'glass-panel hover:border-white/20'
+                      ? 'bg-white border-[#E11D48] shadow-md'
+                      : 'bg-white/60 border-[#0E1116]/10 opacity-75'
                   }`}
                 >
-                  <div>
-                    <Icon className={`w-5 h-5 mb-3 ${active ? 'text-emerald-400' : 'text-slate-400'}`} />
-                    <h3 className="font-display text-lg font-semibold text-white mb-1.5">
-                      {product.title}
-                    </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed mb-4">{product.tagline}</p>
+                  <h3 className="font-syne text-2xl sm:text-3xl font-bold mb-3">{srv.title}</h3>
+                  <p className="text-sm sm:text-base text-[#525B68] leading-relaxed mb-5">
+                    {srv.fullDesc}
+                  </p>
+                  <ul className="space-y-2 mb-5">
+                    {srv.deliverables.slice(0, 3).map((d) => (
+                      <li key={d} className="flex items-start gap-2.5 text-sm text-[#0E1116]">
+                        <CheckCircle2 className="w-4 h-4 text-[#E11D48] shrink-0 mt-0.5" />
+                        <span>{d}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[#E11D48]">
+                    {srv.sla}
                   </div>
-                  <Link
-                    to="/products"
-                    className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase tracking-wider text-emerald-300"
-                  >
-                    <span>Inspect Specs</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
               )
             })}
           </div>
+
+          {/* Right Sticky Scroll-Synced 4K Image Frame */}
+          <div className="lg:col-span-7 lg:sticky lg:top-28">
+            <div className="relative rounded-3xl overflow-hidden border border-[#0E1116]/10 shadow-xl aspect-[16/11] bg-[#0E1116]">
+              {SERVICE_LAYERS.map((srv, idx) => (
+                <img
+                  key={srv.id}
+                  src={srv.image}
+                  alt={srv.title}
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                    activeSplitIdx === idx ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+                  }`}
+                />
+              ))}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0E1116]/75 via-transparent to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 text-white">
+                <div className="font-mono-tech text-[11px] uppercase tracking-widest text-[#E11D48] mb-1">
+                  ACTIVE ARCHITECTURE
+                </div>
+                <div className="font-syne text-2xl sm:text-3xl font-bold">
+                  {SERVICE_LAYERS[activeSplitIdx]?.title}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* CHAPTER 5: WHY CHOOSE DRAGON TECHSOLUTIONS & CLIENT PROOF */}
-      <section className="relative z-10 py-28 site-container">
-        <div className="mb-14 max-w-2xl">
-          <div className="font-mono-tech text-xs tracking-[0.16em] uppercase text-emerald-400 mb-3">
+      {/* =========================================================
+          5. SCROLL-SCRUBBED HORIZONTAL TRACK (Enterprise Products)
+          ========================================================= */}
+      <section
+        ref={horizWrapRef}
+        className="relative bg-[#0E1116] text-white py-24 lg:h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden"
+      >
+        <div className="site-container mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-2">
+              HARDWARE &amp; SOFTWARE STUDIO
+            </div>
+            <h2 className="font-syne text-3xl sm:text-5xl font-bold">
+              Enterprise Product Suite.
+            </h2>
+          </div>
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-slate-300 hover:text-[#E11D48]"
+          >
+            <span>Open Full Catalog</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div
+          ref={horizTrackRef}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-6 site-container lg:max-w-none lg:px-12 will-change-transform"
+        >
+          {PRODUCT_FAMILIES.map((prod) => (
+            <Link
+              key={prod.id}
+              to="/products"
+              className="group lg:w-[540px] shrink-0 rounded-3xl overflow-hidden bg-[#151A22] border border-white/10 hover:border-[#E11D48] transition-all flex flex-col"
+            >
+              <div className="aspect-[16/10] overflow-hidden">
+                <img
+                  src={prod.image}
+                  alt={prod.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              </div>
+              <div className="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="font-mono-tech text-[10px] uppercase tracking-widest text-[#E11D48] mb-2">
+                    {prod.code}
+                  </div>
+                  <h3 className="font-syne text-2xl font-bold text-white mb-2">{prod.title}</h3>
+                  <p className="text-sm text-slate-400 leading-relaxed">{prod.subtitle}</p>
+                </div>
+                <div className="pt-5 mt-6 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-wider text-slate-300 group-hover:text-white">
+                  <span>Inspect Specifications</span>
+                  <ArrowUpRight className="w-4 h-4 text-[#E11D48]" />
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================
+          6. STACKING / OVERLAPPING CARDS ("Why Choose Dragon TechSolutions?")
+          ========================================================= */}
+      <section className="py-28 site-container">
+        <div className="max-w-2xl mb-16">
+          <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
             WHY CHOOSE DRAGON TECHSOLUTIONS
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1.08]">
-            Verified Governance. Deterministic Uptime.
+          <h2 className="font-syne text-4xl sm:text-5xl font-bold leading-[1.04]">
+            Built for Deterministic Uptime.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-white/[0.08] rounded-2xl overflow-hidden bg-[#070b12]/80 backdrop-blur-md mb-12">
-          {TRUST_METRICS.map((m, idx) => (
+        <div className="space-y-8">
+          {PILLARS.map((pillar, idx) => (
             <div
-              key={m.label}
-              className={`p-7 ${idx !== 0 ? 'border-t sm:border-t-0 sm:border-l border-white/[0.08]' : ''}`}
+              key={pillar.title}
+              style={{ top: `${96 + idx * 24}px` }}
+              className="sticky bg-white rounded-3xl border border-[#0E1116]/12 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center"
             >
-              <div className="font-display text-3xl sm:text-4xl font-bold text-white mb-1.5">
-                {m.prefix ?? ''}
-                {m.value}
-                {m.suffix ?? ''}
+              <div className="lg:col-span-6 p-8 sm:p-12 space-y-4">
+                <div className="w-10 h-[2px] bg-[#E11D48]" />
+                <h3 className="font-syne text-3xl sm:text-4xl font-bold">{pillar.title}</h3>
+                <p className="text-base sm:text-lg text-[#525B68] leading-relaxed">{pillar.desc}</p>
               </div>
-              <div className="text-sm font-semibold text-emerald-300">{m.label}</div>
-              <div className="font-mono-tech text-[11px] text-slate-400 mt-1">{m.sub}</div>
+              <div className="lg:col-span-6 h-64 lg:h-80 overflow-hidden">
+                <img
+                  src={pillar.image}
+                  alt={pillar.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
           ))}
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
-          {TRUST_PILLARS.map((pillar) => (
-            <div key={pillar.title} className="glass-panel glass-panel-hover rounded-2xl p-6">
-              <h3 className="font-display text-lg font-semibold text-white mb-2">{pillar.title}</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">{pillar.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Featured Client Testimonial */}
-        <div className="glass-panel rounded-2xl p-8 mb-12 border-cyan-500/20">
-          <Quote className="w-6 h-6 text-emerald-400 mb-4 opacity-80" />
-          <p className="text-lg sm:text-xl text-slate-200 font-light leading-relaxed max-w-4xl mb-5">
-            &ldquo;{FEATURED_TESTIMONIAL.quote}&rdquo;
+      {/* =========================================================
+          7. STANDARD VERTICAL SCROLL — Testimonial & Portals
+          ========================================================= */}
+      <section className="pb-28 site-container space-y-12">
+        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#0E1116]/10">
+          <Quote className="w-7 h-7 text-[#E11D48] mb-5" />
+          <p className="font-display text-xl sm:text-3xl font-medium leading-relaxed max-w-4xl mb-6">
+            &ldquo;{CLIENT_TESTIMONIAL.quote}&rdquo;
           </p>
-          <div className="text-sm font-semibold text-white">{FEATURED_TESTIMONIAL.author}</div>
-          <div className="font-mono-tech text-xs text-slate-400 mt-0.5">
-            {FEATURED_TESTIMONIAL.role}
+          <div className="text-sm font-semibold">{CLIENT_TESTIMONIAL.author}</div>
+          <div className="font-mono-tech text-xs text-[#525B68] mt-0.5">
+            {CLIENT_TESTIMONIAL.title}
           </div>
         </div>
 
-        {/* Full-Width Conversion Banner */}
-        <div className="glass-panel rounded-2xl p-8 sm:p-10 lg:p-12 border-emerald-500/25 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-emerald-400 mb-3">
-              <ShieldCheck className="w-4 h-4" />
-              <span>ISO 27001:2002 ENTERPRISE CONSULTATION</span>
-            </div>
-            <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-3">
-              Ready to Harden Your Enterprise Infrastructure?
-            </h3>
-            <p className="text-slate-300 text-sm sm:text-base font-light">
-              Configure your required services, hardware modules, and metro hub to receive a
-              tailored architecture proposal from our in-house engineers.
-            </p>
-          </div>
-          <button
-            onClick={() => onOpenQuote()}
-            className="btn-primary-glow inline-flex items-center gap-3 px-7 py-4 rounded-xl text-sm sm:text-base shrink-0 cursor-pointer"
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Link
+            to="/services"
+            className="group bg-[#0E1116] text-white rounded-3xl p-8 sm:p-12 flex flex-col justify-between min-h-[340px] border border-white/10 hover:border-[#E11D48] transition-all"
           >
-            <Terminal className="w-4 h-4" />
-            <span>Get a Quote</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48]">
+                  WHAT WE DO
+                </span>
+                <ArrowUpRight className="w-6 h-6 text-slate-400 group-hover:text-[#E11D48] transition-colors" />
+              </div>
+              <h3 className="font-syne text-3xl sm:text-4xl font-bold mb-4">
+                Modular Enterprise IT Services.
+              </h3>
+              <p className="text-sm text-slate-400">
+                IT Infrastructure, Cloud Services, Security Solutions, Systems Management &amp;
+                Unified Communications.
+              </p>
+            </div>
+            <div className="pt-6 mt-6 border-t border-white/10 font-mono-tech text-xs uppercase tracking-widest text-slate-300">
+              EXPLORE SERVICES →
+            </div>
+          </Link>
+
+          <Link
+            to="/products"
+            className="group bg-white text-[#0E1116] rounded-3xl p-8 sm:p-12 flex flex-col justify-between min-h-[340px] border border-[#0E1116]/12 hover:border-[#E11D48] transition-all"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48]">
+                  OUR PRODUCTS
+                </span>
+                <ArrowUpRight className="w-6 h-6 text-[#525B68] group-hover:text-[#E11D48] transition-colors" />
+              </div>
+              <h3 className="font-syne text-3xl sm:text-4xl font-bold mb-4">
+                Enterprise Hardware &amp; Software Studio.
+              </h3>
+              <p className="text-sm text-[#525B68]">
+                Servers &amp; Storage, Network Appliances, Email Solutions &amp; Antivirus Defense.
+              </p>
+            </div>
+            <div className="pt-6 mt-6 border-t border-[#0E1116]/10 font-mono-tech text-xs uppercase tracking-widest text-[#525B68]">
+              EXPLORE PRODUCTS →
+            </div>
+          </Link>
         </div>
       </section>
     </div>

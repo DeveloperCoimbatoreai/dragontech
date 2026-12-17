@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, Terminal, X } from 'lucide-react'
+import { ArrowRight, CheckCircle2, X } from 'lucide-react'
+import { PRODUCT_FAMILIES, SERVICE_LAYERS } from '../../data/dragonData'
 
 interface QuoteDrawerProps {
   open: boolean
@@ -7,113 +8,88 @@ interface QuoteDrawerProps {
   onClose: () => void
 }
 
-const CAPABILITY_OPTIONS = [
-  'IT Infrastructure Management',
-  'Cloud Services',
-  'Security Solutions & Audits',
-  'Systems Management',
-  'Unified Communications',
-  'Servers & Storage Hardware',
-  'Network Appliances',
-  'Email Solutions',
-  'Antivirus & Endpoint Solutions',
+const ALL_OPTIONS = [
+  ...SERVICE_LAYERS.map((s) => s.title),
+  ...PRODUCT_FAMILIES.map((p) => p.title),
 ]
 
-const HUB_OPTIONS = ['Chennai', 'Hyderabad', 'Bangalore', 'Multi-Site / Pan-India']
-
 export function QuoteDrawer({ open, initialSelection, onClose }: QuoteDrawerProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1)
   const [selected, setSelected] = useState<string[]>([])
   const [hub, setHub] = useState('Chennai')
   const [name, setName] = useState('')
   const [company, setCompany] = useState('')
   const [email, setEmail] = useState('')
-  const [notes, setNotes] = useState('')
+  const [submitted, setSubmitted] = useState(false)
 
   useEffect(() => {
     if (open) {
-      setStep(1)
-      if (initialSelection) {
-        setSelected([initialSelection])
-      }
+      setSubmitted(false)
+      if (initialSelection) setSelected([initialSelection])
     }
   }, [open, initialSelection])
 
   if (!open) return null
 
-  const toggleItem = (item: string) => {
-    setSelected((prev) =>
-      prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]
-    )
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setStep(3)
+  const toggle = (item: string) => {
+    setSelected((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]))
   }
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-[#0E1116]/65 backdrop-blur-sm" onClick={onClose} />
 
-      {/* Terminal Drawer */}
-      <div className="relative z-10 w-full max-w-xl bg-[#070a10] border-l border-white/[0.1] h-full flex flex-col justify-between overflow-y-auto">
+      <div className="relative z-10 w-full max-w-lg bg-white text-[#0E1116] h-full overflow-y-auto p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
         <div>
-          {/* Top Terminal Bar */}
-          <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.08]">
-            <div className="flex items-center gap-2.5">
-              <Terminal className="w-4 h-4 text-emerald-400" />
-              <span className="font-mono-tech text-xs uppercase tracking-[0.16em] text-slate-200">
-                DRAGON // QUOTE TERMINAL
-              </span>
-            </div>
+          <div className="flex items-center justify-between pb-5 mb-6 border-b border-[#0E1116]/10">
+            <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48]">
+              REQUEST SPEC SHEET &amp; QUOTE
+            </span>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
-              aria-label="Close Quote Terminal"
+              className="p-1.5 rounded-lg hover:bg-[#F4F5F7] cursor-pointer"
+              aria-label="Close Quote Drawer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="p-6 sm:p-8">
-            {/* Step Indicator */}
-            <div className="flex items-center gap-2 font-mono-tech text-[11px] text-slate-400 mb-6">
-              <span className={step >= 1 ? 'text-emerald-400' : ''}>SCOPE</span>
-              <span>/</span>
-              <span className={step >= 2 ? 'text-emerald-400' : ''}>DETAILS</span>
-              <span>/</span>
-              <span className={step >= 3 ? 'text-emerald-400' : ''}>DISPATCH</span>
+          {submitted ? (
+            <div className="py-10 space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#E11D48]/10 text-[#E11D48] flex items-center justify-center">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <h3 className="font-syne text-2xl font-bold">Request Logged</h3>
+              <p className="text-sm text-[#525B68] leading-relaxed">
+                Thank you, <strong className="text-[#0E1116]">{name}</strong>. Our{' '}
+                <strong className="text-[#0E1116]">{hub}</strong> engineering desk will send your
+                spec sheet and commercial proposal within 4 business hours.
+              </p>
             </div>
-
-            {step === 1 && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-white mb-1.5">
-                    Select Required Capabilities
-                  </h3>
-                  <p className="text-sm text-slate-400">
-                    Choose the services, hardware modules, or security audits you want included in
-                    your proposal.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2.5">
-                  {CAPABILITY_OPTIONS.map((item) => {
+          ) : (
+            <form
+              id="drawer-quote-form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                setSubmitted(true)
+              }}
+              className="space-y-5"
+            >
+              <div>
+                <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#525B68] mb-2">
+                  Selected Modules
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {ALL_OPTIONS.map((item) => {
                     const active = selected.includes(item)
                     return (
                       <button
                         key={item}
                         type="button"
-                        onClick={() => toggleItem(item)}
-                        className={`px-3.5 py-2 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                        onClick={() => toggle(item)}
+                        className={`px-3 py-1.5 rounded-lg text-xs border transition-all cursor-pointer ${
                           active
-                            ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
-                            : 'bg-white/[0.025] border-white/[0.08] text-slate-300 hover:border-white/25'
+                            ? 'bg-[#E11D48]/10 text-[#E11D48] border-[#E11D48]/50 font-medium'
+                            : 'bg-[#F4F5F7] text-[#525B68] border-transparent hover:border-[#0E1116]/20'
                         }`}
                       >
                         {item}
@@ -121,171 +97,74 @@ export function QuoteDrawer({ open, initialSelection, onClose }: QuoteDrawerProp
                     )
                   })}
                 </div>
+              </div>
 
-                <div className="pt-2">
-                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-slate-400 mb-2.5">
-                    Primary Enterprise Hub
-                  </label>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {HUB_OPTIONS.map((h) => (
-                      <button
-                        key={h}
-                        type="button"
-                        onClick={() => setHub(h)}
-                        className={`px-3.5 py-2.5 rounded-lg text-xs font-mono-tech border text-left transition-all cursor-pointer ${
-                          hub === h
-                            ? 'bg-cyan-500/15 border-cyan-400/60 text-cyan-200'
-                            : 'bg-white/[0.02] border-white/[0.08] text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        {h}
-                      </button>
-                    ))}
-                  </div>
+              <div>
+                <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#525B68] mb-2">
+                  Metro Hub
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {['Chennai', 'Hyderabad', 'Bangalore'].map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => setHub(h)}
+                      className={`py-2 rounded-lg font-mono-tech text-xs uppercase border cursor-pointer ${
+                        hub === h
+                          ? 'bg-[#0E1116] text-white border-[#0E1116]'
+                          : 'bg-[#F4F5F7] text-[#525B68] border-transparent'
+                      }`}
+                    >
+                      {h}
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
 
-            {step === 2 && (
-              <form id="quote-form" onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-white mb-1.5">
-                    Engineering Contact Details
-                  </h3>
-                  <p className="text-sm text-slate-400">
-                    An in-house solutions architect from our {hub} desk will respond within 4
-                    business hours.
-                  </p>
-                </div>
-
-                <div>
-                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
-                    Full Name *
-                  </label>
-                  <input
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Karthik Subramanian"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.1] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
-                    Organization *
-                  </label>
-                  <input
-                    required
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="e.g. Apex Precision Industries Pvt. Ltd."
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.1] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
-                    Work Email *
-                  </label>
-                  <input
-                    required
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@company.com"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.1] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400/60"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-mono-tech text-[11px] uppercase tracking-wider text-slate-400 mb-1.5">
-                    Infrastructure Notes (Optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Endpoints count, server rack specs, or compliance timeline..."
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-white/[0.03] border border-white/[0.1] text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400/60 resize-none"
-                  />
-                </div>
-              </form>
-            )}
-
-            {step === 3 && (
-              <div className="py-8 space-y-5">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
-                <h3 className="font-display text-2xl font-bold text-white">
-                  Architecture Inquiry Logged
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Thank you, <span className="text-white font-medium">{name || 'Partner'}</span>.
-                  Your request for{' '}
-                  <span className="text-emerald-300">
-                    {selected.length > 0 ? selected.join(', ') : 'Enterprise IT Consultation'}
-                  </span>{' '}
-                  has been routed to our <span className="text-cyan-300">{hub}</span> engineering
-                  desk.
-                </p>
-                <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] font-mono-tech text-xs text-slate-400 space-y-1">
-                  <div>TICKET // DTS-2026-{Math.floor(1000 + Math.random() * 9000)}</div>
-                  <div>SLA // RESPONSE WITHIN 4 BUSINESS HOURS</div>
-                  <div>ENCRYPTION // ISO 27001:2002 PROTECTED</div>
-                </div>
+              <div className="space-y-3">
+                <input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Full Name *"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4F5F7] border border-[#0E1116]/10 text-sm focus:outline-none focus:border-[#E11D48]"
+                />
+                <input
+                  required
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder="Company Name *"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4F5F7] border border-[#0E1116]/10 text-sm focus:outline-none focus:border-[#E11D48]"
+                />
+                <input
+                  required
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Work Email *"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F4F5F7] border border-[#0E1116]/10 text-sm focus:outline-none focus:border-[#E11D48]"
+                />
               </div>
-            )}
-          </div>
+            </form>
+          )}
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-6 border-t border-white/[0.08] flex items-center justify-between gap-3">
-          {step === 1 && (
-            <>
-              <span className="font-mono-tech text-[11px] text-slate-500">
-                {selected.length} MODULE(S) SELECTED
-              </span>
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="btn-primary-glow inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm cursor-pointer"
-              >
-                <span>Continue</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
-              </button>
-              <button
-                type="submit"
-                form="quote-form"
-                className="btn-primary-glow inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm cursor-pointer"
-              >
-                <span>Submit Inquiry</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-
-          {step === 3 && (
+        <div className="pt-6 border-t border-[#0E1116]/10">
+          {submitted ? (
             <button
-              type="button"
               onClick={onClose}
-              className="w-full py-2.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] text-sm font-medium text-white cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#0E1116] text-white text-sm font-medium cursor-pointer"
             >
-              Return to Overview
+              Close
+            </button>
+          ) : (
+            <button
+              type="submit"
+              form="drawer-quote-form"
+              className="btn-crimson w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm cursor-pointer"
+            >
+              <span>Dispatch Quote Request</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           )}
         </div>

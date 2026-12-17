@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Facebook, Instagram, MessageCircle, Youtube } from 'lucide-react'
-import { COMPANY_INFO, ENTERPRISE_PRODUCTS, OFFICE_HUBS } from '../../data/companyData'
+import { DRAGON_COMPANY, METRO_HUBS, PRODUCT_FAMILIES } from '../../data/dragonData'
 
 interface FooterProps {
   onOpenQuote: (preset?: string) => void
@@ -8,41 +8,39 @@ interface FooterProps {
 
 export function Footer({ onOpenQuote }: FooterProps) {
   return (
-    <footer className="relative z-10 border-t border-white/[0.08] bg-[#040609]/95 backdrop-blur-xl pt-20 pb-12">
+    <footer className="relative z-10 bg-[#0E1116] text-white pt-20 pb-10 border-t border-white/10">
       <div className="site-container">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-16 border-b border-white/[0.08]">
-          {/* Column 1: Brand & Socials */}
+        {/* 4 Clean Navigation Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-16 border-b border-white/10">
+          {/* Column 1: Brand & Socials — Larger Logo, No White Box */}
           <div className="space-y-5">
-            <Link
-              to="/"
-              className="inline-flex items-center px-3 py-1.5 rounded-xl bg-white/95 border border-white/20 shadow-sm overflow-hidden"
-            >
+            <Link to="/" className="inline-block">
               <img
                 src="/dragon-logo.png"
                 alt="Dragon TechSolutions"
-                className="h-10 w-auto object-contain scale-125"
+                className="h-24 sm:h-28 w-auto object-contain brightness-0 invert"
               />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed font-light">
-              ISO 27001:2002-certified Enterprise IT Infrastructure, Cloud, and Cybersecurity
-              partner engineering resilient operations across India for over a decade.
+              ISO 27001:2002-certified Enterprise IT Infrastructure, Cloud &amp; Security provider
+              engineering resilient operations across India.
             </p>
-            <div className="flex items-center gap-2.5 pt-1">
+            <div className="flex items-center gap-2.5">
               {[
-                { label: 'Facebook', icon: Facebook, href: COMPANY_INFO.socials.facebook },
-                { label: 'Instagram', icon: Instagram, href: COMPANY_INFO.socials.instagram },
-                { label: 'WhatsApp', icon: MessageCircle, href: COMPANY_INFO.socials.whatsapp },
-                { label: 'YouTube', icon: Youtube, href: COMPANY_INFO.socials.youtube },
-              ].map((social) => {
-                const Icon = social.icon
+                { label: 'WhatsApp', icon: MessageCircle, href: DRAGON_COMPANY.socials.whatsapp },
+                { label: 'YouTube', icon: Youtube, href: DRAGON_COMPANY.socials.youtube },
+                { label: 'Instagram', icon: Instagram, href: DRAGON_COMPANY.socials.instagram },
+                { label: 'Facebook', icon: Facebook, href: DRAGON_COMPANY.socials.facebook },
+              ].map((s) => {
+                const Icon = s.icon
                 return (
                   <a
-                    key={social.label}
-                    href={social.href}
+                    key={s.label}
+                    href={s.href}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={social.label}
-                    className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:border-emerald-400/40 transition-colors"
+                    aria-label={s.label}
+                    className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#E11D48] hover:border-[#E11D48]/50 transition-colors"
                   >
                     <Icon className="w-4 h-4" />
                   </a>
@@ -51,75 +49,94 @@ export function Footer({ onOpenQuote }: FooterProps) {
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
+          {/* Column 2: Navigation */}
           <div>
-            <h4 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-slate-300 mb-5">
-              Quick Links
+            <h4 className="font-mono-tech text-xs uppercase tracking-[0.18em] text-slate-400 mb-5">
+              Navigation
             </h4>
-            <ul className="space-y-3 text-sm text-slate-400">
+            <ul className="space-y-3 text-sm text-slate-300">
               {[
                 { label: 'Home', to: '/' },
                 { label: 'About', to: '/about' },
                 { label: 'Services', to: '/services' },
                 { label: 'Products', to: '/products' },
                 { label: 'Contact', to: '/contact' },
-              ].map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to} className="hover:text-emerald-300 transition-colors">
-                    {link.label}
+              ].map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="hover:text-[#E11D48] transition-colors">
+                    {l.label}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Product Suite */}
+          {/* Column 3: Products */}
           <div>
-            <h4 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-slate-300 mb-5">
-              Products
+            <h4 className="font-mono-tech text-xs uppercase tracking-[0.18em] text-slate-400 mb-5">
+              Product Studio
             </h4>
-            <ul className="space-y-3 text-sm text-slate-400">
-              {ENTERPRISE_PRODUCTS.map((prod) => (
-                <li key={prod.id}>
+            <ul className="space-y-3 text-sm text-slate-300">
+              {PRODUCT_FAMILIES.map((p) => (
+                <li key={p.id}>
                   <button
-                    onClick={() => onOpenQuote(prod.title)}
-                    className="hover:text-cyan-300 transition-colors cursor-pointer text-left"
+                    onClick={() => onOpenQuote(p.title)}
+                    className="hover:text-[#E11D48] transition-colors cursor-pointer text-left"
                   >
-                    {prod.title}
+                    {p.title}
                   </button>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 4: Regional Hubs */}
+          {/* Column 4: Metro Hubs */}
           <div>
-            <h4 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-slate-300 mb-5">
-              Regional Hubs
+            <h4 className="font-mono-tech text-xs uppercase tracking-[0.18em] text-slate-400 mb-5">
+              Metro Hubs
             </h4>
-            <div className="space-y-4">
-              {OFFICE_HUBS.map((hub) => (
-                <div key={hub.id} className="text-xs leading-relaxed">
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <span className="font-semibold text-white">{hub.city}</span>
-                    <span className="font-mono-tech text-[9px] text-emerald-400 uppercase tracking-wider">
-                      {hub.tag}
-                    </span>
+            <div className="space-y-4 text-xs">
+              {METRO_HUBS.map((h) => (
+                <div key={h.id}>
+                  <div className="font-semibold text-white">
+                    {h.city}{' '}
+                    <span className="text-[#E11D48] font-mono-tech text-[10px]">• {h.role}</span>
                   </div>
-                  <div className="text-slate-400">{hub.address}</div>
-                  <div className="font-mono-tech text-[11px] text-slate-500 mt-0.5">
-                    {hub.phone}
-                  </div>
+                  <div className="text-slate-400 mt-0.5">{h.phone}</div>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <div>{COMPANY_INFO.copyright} All rights reserved.</div>
-          <div className="font-mono-tech text-[11px] tracking-wider uppercase text-slate-500">
-            ISO 27001:2002 CERTIFIED &bull; CHENNAI &bull; HYDERABAD &bull; BANGALORE
+        {/* Full Unclipped Responsive SVG Wordmark — Guaranteed 100% Fit on Every Viewport */}
+        <div className="py-8 w-full select-none">
+          <svg
+            viewBox="0 0 1200 105"
+            className="w-full h-auto"
+            aria-label="DRAGON TECHSOLUTIONS"
+          >
+            <text
+              x="600"
+              y="84"
+              textAnchor="middle"
+              textLength="1180"
+              lengthAdjust="spacingAndGlyphs"
+              fill="rgba(255,255,255,0.12)"
+              fontFamily="Syne, Space Grotesk, sans-serif"
+              fontWeight="800"
+              fontSize="86"
+            >
+              DRAGON TECHSOLUTIONS
+            </text>
+          </svg>
+        </div>
+
+        {/* Bottom Copyright */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div>{DRAGON_COMPANY.copyright} All rights reserved.</div>
+          <div className="font-mono-tech text-[11px] uppercase tracking-widest">
+            ISO 27001:2002 • CHENNAI • HYDERABAD • BANGALORE
           </div>
         </div>
       </div>

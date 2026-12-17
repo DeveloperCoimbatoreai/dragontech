@@ -1,168 +1,147 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Cloud, Cpu, Radio, Server, Shield } from 'lucide-react'
-import { CORE_SERVICES, ENGAGEMENT_WORKFLOW } from '../data/companyData'
-import type { PersistentSceneState } from '../components/three/Persistent3DStage'
-
-const SERVICE_ICONS: Record<string, typeof Server> = {
-  infrastructure: Server,
-  cloud: Cloud,
-  security: Shield,
-  systems: Cpu,
-  communications: Radio,
-}
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { EXECUTION_STAGES, SERVICE_LAYERS } from '../data/dragonData'
 
 interface ServicesPageProps {
-  sceneState: React.MutableRefObject<PersistentSceneState>
   onOpenQuote: (preset?: string) => void
 }
 
-export function ServicesPage({ sceneState, onOpenQuote }: ServicesPageProps) {
-  const { hash } = useLocation()
-  const [activeLayer, setActiveLayer] = useState<string>('infrastructure')
+export function ServicesPage({ onOpenQuote }: ServicesPageProps) {
+  const [activeId, setActiveId] = useState(SERVICE_LAYERS[0].id)
 
   useEffect(() => {
-    if (hash) {
-      const id = hash.replace('#', '')
-      setActiveLayer(id)
-      sceneState.current.activeServiceLayer = id
-      const el = document.getElementById(id)
-      if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
-      }
-    }
-  }, [hash, sceneState])
+    const cards = document.querySelectorAll('[data-service-card]')
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('data-service-card')
+            if (id) setActiveId(id)
+          }
+        })
+      },
+      { rootMargin: '-35% 0px -35% 0px', threshold: 0.1 }
+    )
+    cards.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
+  }, [])
 
-  const selectLayer = (id: string) => {
-    setActiveLayer(id)
-    sceneState.current.activeServiceLayer = id
-  }
+  const activeService = SERVICE_LAYERS.find((s) => s.id === activeId) ?? SERVICE_LAYERS[0]
 
   return (
-    <div className="relative z-10 pt-32 pb-24 site-container space-y-20">
-      {/* Header + 3D Topology Layer Switcher */}
-      <section className="max-w-3xl">
-        <div className="font-mono-tech text-xs tracking-[0.16em] uppercase text-emerald-400 mb-3">
-          END-TO-END IT CAPABILITIES
+    <div className="bg-[#F4F5F7] text-[#0E1116] pt-32 pb-24">
+      <section className="site-container mb-16 max-w-3xl">
+        <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
+          MODULAR IT ARCHITECTURE
         </div>
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.06] mb-6">
-          Precision-Engineered Enterprise{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 to-cyan-300">
-            IT Services.
-          </span>
+        <h1 className="font-syne text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] mb-5">
+          Five Fortified Pillars of Enterprise Operations.
         </h1>
-        <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-light mb-8">
-          Select a service layer below to highlight its corresponding architectural tier in the 3D
-          network topology.
+        <p className="text-base sm:text-lg text-[#525B68] leading-relaxed">
+          Scroll or select any service capability on the left to inspect its corresponding 4K
+          enterprise architecture visual on the right.
         </p>
+      </section>
 
-        <div className="flex flex-wrap gap-2.5">
-          {CORE_SERVICES.map((srv) => {
-            const active = activeLayer === srv.id
+      {/* Sticky Split-Screen with Scroll-Synced 4K Visual Swap */}
+      <section className="site-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-24">
+        <div className="lg:col-span-6 space-y-6">
+          {SERVICE_LAYERS.map((srv) => {
+            const isActive = activeId === srv.id
             return (
-              <button
+              <div
                 key={srv.id}
-                onClick={() => selectLayer(srv.id)}
-                className={`px-4 py-2 rounded-lg text-xs font-mono-tech uppercase tracking-wider border transition-all cursor-pointer ${
-                  active
-                    ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
-                    : 'glass-panel text-slate-400 hover:text-white'
+                data-service-card={srv.id}
+                onMouseEnter={() => setActiveId(srv.id)}
+                onClick={() => setActiveId(srv.id)}
+                className={`rounded-2xl p-6 sm:p-8 border transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-white border-[#E11D48] shadow-md'
+                    : 'bg-white/70 border-[#0E1116]/10 hover:border-[#0E1116]/25'
                 }`}
               >
-                {srv.title}
-              </button>
+                <div className="flex items-center justify-between gap-4 mb-3">
+                  <span className="font-mono-tech text-[10px] px-2.5 py-1 rounded bg-[#F4F5F7] text-[#525B68]">
+                    {srv.sla}
+                  </span>
+                </div>
+
+                <h2 className="font-syne text-2xl sm:text-3xl font-bold mb-3">{srv.title}</h2>
+                <p className="text-sm sm:text-base text-[#525B68] leading-relaxed mb-5">
+                  {srv.fullDesc}
+                </p>
+
+                <ul className="space-y-2 border-t border-[#0E1116]/8 pt-4 mb-6">
+                  {srv.deliverables.map((d) => (
+                    <li key={d} className="flex items-start gap-2.5 text-sm text-[#0E1116]">
+                      <CheckCircle2 className="w-4 h-4 text-[#E11D48] shrink-0 mt-0.5" />
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onOpenQuote(srv.title)
+                  }}
+                  className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[#0E1116] hover:text-[#E11D48] transition-colors cursor-pointer"
+                >
+                  <span>Request Architecture Proposal</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
             )
           })}
         </div>
-      </section>
 
-      {/* Detailed Service Sections */}
-      <section className="space-y-6">
-        {CORE_SERVICES.map((srv) => {
-          const Icon = SERVICE_ICONS[srv.id] ?? Server
-          const isHighlighted = activeLayer === srv.id
-          return (
-            <div
-              key={srv.id}
-              id={srv.id}
-              onMouseEnter={() => selectLayer(srv.id)}
-              className={`glass-panel rounded-2xl p-6 sm:p-8 lg:p-10 transition-all ${
-                isHighlighted ? 'border-emerald-400/45 bg-[#0b131d]/85' : ''
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-6 space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="font-mono-tech text-[11px] uppercase tracking-widest text-cyan-400">
-                        {srv.code}
-                      </div>
-                      <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                        {srv.title}
-                      </h2>
-                    </div>
-                  </div>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-light">
-                    {srv.fullDesc}
-                  </p>
-                  <div className="inline-block font-mono-tech text-xs px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300">
-                    {srv.sla}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
-                  <div>
-                    <div className="font-mono-tech text-[11px] uppercase tracking-wider text-slate-400 mb-3">
-                      Technical Deliverables
-                    </div>
-                    <ul className="space-y-2.5">
-                      {srv.deliverables.map((item) => (
-                        <li key={item} className="flex items-start gap-2.5 text-sm text-slate-300">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/[0.08]">
-                    <button
-                      onClick={() => onOpenQuote(srv.title)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white/[0.06] hover:bg-emerald-500/20 border border-white/[0.12] hover:border-emerald-400/50 text-sm font-medium text-white transition-all cursor-pointer"
-                    >
-                      <span>Request Architecture Proposal</span>
-                      <ArrowRight className="w-4 h-4 text-emerald-400" />
-                    </button>
-                  </div>
-                </div>
+        <div className="lg:col-span-6 lg:sticky lg:top-28">
+          <div className="relative rounded-3xl overflow-hidden border border-[#0E1116]/10 shadow-xl aspect-[4/3] bg-[#0E1116]">
+            {SERVICE_LAYERS.map((srv) => (
+              <img
+                key={srv.id}
+                src={srv.image}
+                alt={srv.title}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+                  activeId === srv.id ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
+                }`}
+              />
+            ))}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0E1116]/80 via-transparent to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 text-white">
+              <div className="font-mono-tech text-[11px] uppercase tracking-widest text-[#E11D48] mb-1">
+                DRAGON TECHSOLUTIONS
               </div>
+              <div className="font-syne text-2xl sm:text-3xl font-bold">{activeService.title}</div>
             </div>
-          )
-        })}
+          </div>
+        </div>
       </section>
 
-      {/* Engagement Workflow Timeline */}
-      <section>
-        <div className="max-w-2xl mb-10">
-          <div className="font-mono-tech text-xs tracking-[0.16em] uppercase text-cyan-400 mb-3">
-            ENGAGEMENT WORKFLOW
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
-            Deterministic Four-Stage Delivery.
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          {ENGAGEMENT_WORKFLOW.map((stage) => (
-            <div key={stage.title} className="glass-panel rounded-2xl p-6 space-y-3">
-              <div className="font-mono-tech text-xs text-emerald-400">{stage.step}</div>
-              <h3 className="font-display text-lg font-semibold text-white">{stage.title}</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">{stage.desc}</p>
+      {/* Execution Blueprint */}
+      <section className="site-container">
+        <div className="bg-[#0E1116] text-white rounded-3xl p-8 sm:p-12 swiss-grid-dark">
+          <div className="mb-10">
+            <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-2">
+              EXECUTION BLUEPRINT
             </div>
-          ))}
+            <h2 className="font-syne text-3xl sm:text-4xl font-bold">
+              Deterministic Four-Stage Delivery.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {EXECUTION_STAGES.map((stage) => (
+              <div
+                key={stage.title}
+                className="liquid-glass-dark rounded-2xl p-6 border border-white/10"
+              >
+                <div className="w-8 h-[2px] bg-[#E11D48] mb-4" />
+                <h3 className="font-syne text-xl font-bold mb-2">{stage.title}</h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{stage.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
