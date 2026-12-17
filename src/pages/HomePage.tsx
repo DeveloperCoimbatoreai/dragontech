@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, CheckCircle2, Quote } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, ExternalLink, Quote } from 'lucide-react'
 import {
   CLIENT_TESTIMONIAL,
-  DRAGON_COMPANY,
   MARQUEE_ITEMS,
   PILLARS,
   PRODUCT_FAMILIES,
   SERVICE_LAYERS,
 } from '../data/dragonData'
+import { DisassemblyGridCanvas } from '../components/ui/DisassemblyGridCanvas'
+import { ConstellationCanvas } from '../components/ui/ConstellationCanvas'
+import { CircuitPulseCanvas } from '../components/ui/CircuitPulseCanvas'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -120,48 +122,48 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
   return (
     <div className="bg-[#F4F5F7] text-[#0E1116]">
       {/* =========================================================
-          1. HERO SECTION — Trailing 4K Visual Animating to Center
+          1. HERO SECTION — White in Day Mode / Dark Navy in Night Mode
           ========================================================= */}
       <section
         ref={heroRef}
-        className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden swiss-grid-light"
+        className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden bg-white text-[#0E1116] hero-surface transition-colors duration-300"
       >
-        <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full">
-          {/* Left Editorial Headline (No buttons, no act numbers) */}
-          <div ref={heroTextRef} className="lg:col-span-6 relative z-10">
-            <div className="inline-flex items-center gap-2.5 font-mono-tech text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#525B68] mb-6">
-              <span className="w-2 h-2 rounded-full bg-[#E11D48]" />
-              <span>ISO 27001:2002 &bull; CHENNAI | HYDERABAD | BANGALORE</span>
-            </div>
-
-            <h1 className="font-syne text-5xl sm:text-6xl lg:text-[74px] font-bold leading-[0.98] tracking-tight text-[#0E1116] mb-7">
+        <ConstellationCanvas contained />
+        <div className="site-container w-full relative z-10">
+          <div ref={heroTextRef} className="max-w-4xl relative z-10">
+            <h1 className="font-syne text-5xl sm:text-6xl lg:text-[80px] font-bold leading-[0.98] tracking-tight text-[#0E1116] mb-7">
               Seamless IT Integration for Every Industry.
             </h1>
 
-            <p className="text-base sm:text-lg lg:text-xl text-[#525B68] max-w-xl leading-relaxed font-normal">
+            <p className="text-base sm:text-lg lg:text-xl text-[#525B68] max-w-2xl leading-relaxed font-normal mb-10">
               Enterprise virtualization, hybrid cloud resilience, and ISO 27001:2002-certified
               security engineered by our in-house architects for over a decade.
             </p>
-          </div>
 
-          {/* Right Trailing 4K Real Image -> Glides to Center on Scroll */}
-          <div ref={heroMediaRef} className="lg:col-span-6 relative z-20 will-change-transform">
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-[#0E1116]/10 aspect-[16/11] bg-[#0E1116]">
-              <img
-                src={DRAGON_COMPANY.heroImage}
-                alt="Dragon TechSolutions Enterprise Data Center Architecture"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0E1116]/50 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-white font-mono-tech text-[11px] uppercase tracking-widest">
-                <span>ENTERPRISE DATA CORE</span>
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#E11D48]" />
-                  99.98% UPTIME
-                </span>
-              </div>
+            {/* Partner Link Buttons under Headline */}
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="https://www.commandonetworks.com/gallery/social_media/switch"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-crimson inline-flex items-center gap-2 px-6 py-4 rounded-[12px] text-sm sm:text-base font-medium"
+              >
+                <span>Commando Networks</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+
+              <a
+                href="https://www.cisco.com/site/in/en/partners/index.html"
+                target="_blank"
+                rel="noreferrer"
+                className="liquid-glass-light inline-flex items-center gap-2 px-6 py-4 rounded-[12px] text-sm sm:text-base font-medium hover:border-[#E11D48] transition-colors"
+              >
+                <span>Cisco Partner</span>
+                <ExternalLink className="w-4 h-4 text-[#E11D48]" />
+              </a>
             </div>
           </div>
+          <div ref={heroMediaRef} className="hidden" />
         </div>
       </section>
 
@@ -183,13 +185,14 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
       </div>
 
       {/* =========================================================
-          3. THE DISASSEMBLY — 4K Card Grid (No Layer Subtitles)
+          3. THE DISASSEMBLY — Technical Grid + Signal Ripples (#07101f)
           ========================================================= */}
       <section
         ref={disassemblyRef}
-        className="bg-[#0E1116] text-white py-28 swiss-grid-dark"
+        className="relative overflow-hidden bg-[#07101f] text-white py-28"
       >
-        <div className="site-container">
+        <DisassemblyGridCanvas />
+        <div className="site-container relative z-10">
           <div className="max-w-3xl mb-14">
             <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
               THE DISASSEMBLY
@@ -237,9 +240,11 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
       </section>
 
       {/* =========================================================
-          4. STICKY SPLIT-SCREEN WITH SCROLL-SYNCED VISUAL SWAP
+          4. STICKY SPLIT-SCREEN — Circuit Board / Data Pulse Backdrop
           ========================================================= */}
-      <section className="py-28 site-container">
+      <section className="relative overflow-x-clip py-28">
+        <CircuitPulseCanvas />
+        <div className="site-container relative z-10">
         <div className="max-w-2xl mb-16">
           <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
             MODULAR CAPABILITIES
@@ -268,7 +273,7 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
                   <p className="text-sm sm:text-base text-[#525B68] leading-relaxed mb-5">
                     {srv.fullDesc}
                   </p>
-                  <ul className="space-y-2 mb-5">
+                  <ul className="space-y-2">
                     {srv.deliverables.slice(0, 3).map((d) => (
                       <li key={d} className="flex items-start gap-2.5 text-sm text-[#0E1116]">
                         <CheckCircle2 className="w-4 h-4 text-[#E11D48] shrink-0 mt-0.5" />
@@ -276,9 +281,6 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
                       </li>
                     ))}
                   </ul>
-                  <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[#E11D48]">
-                    {srv.sla}
-                  </div>
                 </div>
               )
             })}
@@ -308,6 +310,7 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </section>
 

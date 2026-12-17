@@ -60,12 +60,6 @@ export function ServicesPage({ onOpenQuote }: ServicesPageProps) {
                     : 'bg-white/70 border-[#0E1116]/10 hover:border-[#0E1116]/25'
                 }`}
               >
-                <div className="flex items-center justify-between gap-4 mb-3">
-                  <span className="font-mono-tech text-[10px] px-2.5 py-1 rounded bg-[#F4F5F7] text-[#525B68]">
-                    {srv.sla}
-                  </span>
-                </div>
-
                 <h2 className="font-syne text-2xl sm:text-3xl font-bold mb-3">{srv.title}</h2>
                 <p className="text-sm sm:text-base text-[#525B68] leading-relaxed mb-5">
                   {srv.fullDesc}

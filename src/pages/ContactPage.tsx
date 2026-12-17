@@ -8,7 +8,6 @@ import {
   MapPin,
   MessageCircle,
   Phone,
-  Youtube,
 } from 'lucide-react'
 import {
   DRAGON_COMPANY,
@@ -263,10 +262,9 @@ export function ContactPage() {
             <div className="font-mono-tech text-xs uppercase tracking-widest text-[#525B68] mb-4">
               DIRECT CHANNELS
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {[
                 { label: 'WhatsApp', href: DRAGON_COMPANY.socials.whatsapp, icon: MessageCircle },
-                { label: 'YouTube', href: DRAGON_COMPANY.socials.youtube, icon: Youtube },
                 { label: 'Instagram', href: DRAGON_COMPANY.socials.instagram, icon: Instagram },
                 { label: 'Facebook', href: DRAGON_COMPANY.socials.facebook, icon: Facebook },
               ].map((s) => {

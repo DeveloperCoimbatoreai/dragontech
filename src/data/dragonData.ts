@@ -39,10 +39,9 @@ export const DRAGON_COMPANY = {
   heroImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2400&q=90',
   campusImage: '/images/about-campus.jpg',
   socials: {
-    whatsapp: 'https://wa.me/914448129400',
-    youtube: 'https://youtube.com',
-    instagram: 'https://instagram.com',
-    facebook: 'https://facebook.com',
+    whatsapp: 'https://api.whatsapp.com/send/?phone=919342252587&text&type=phone_number&app_absent=0',
+    instagram: 'https://www.instagram.com/dragon_techsolutions/',
+    facebook: 'https://www.facebook.com/profile.php?id=100064042804858',
   },
 }
 

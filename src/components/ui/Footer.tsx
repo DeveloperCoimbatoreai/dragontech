@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Facebook, Instagram, MessageCircle, Youtube } from 'lucide-react'
+import { Facebook, Instagram, MessageCircle } from 'lucide-react'
 import { DRAGON_COMPANY, METRO_HUBS, PRODUCT_FAMILIES } from '../../data/dragonData'
 
 interface FooterProps {
@@ -16,9 +16,9 @@ export function Footer({ onOpenQuote }: FooterProps) {
           <div className="space-y-5">
             <Link to="/" className="inline-block">
               <img
-                src="/dragon-logo.png"
+                src="/dragon-logo-dark.png?v=3"
                 alt="Dragon TechSolutions"
-                className="h-24 sm:h-28 w-auto object-contain brightness-0 invert"
+                className="h-14 sm:h-16 w-auto object-contain"
               />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed font-light">
@@ -28,7 +28,6 @@ export function Footer({ onOpenQuote }: FooterProps) {
             <div className="flex items-center gap-2.5">
               {[
                 { label: 'WhatsApp', icon: MessageCircle, href: DRAGON_COMPANY.socials.whatsapp },
-                { label: 'YouTube', icon: Youtube, href: DRAGON_COMPANY.socials.youtube },
                 { label: 'Instagram', icon: Instagram, href: DRAGON_COMPANY.socials.instagram },
                 { label: 'Facebook', icon: Facebook, href: DRAGON_COMPANY.socials.facebook },
               ].map((s) => {
@@ -40,7 +39,7 @@ export function Footer({ onOpenQuote }: FooterProps) {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={s.label}
-                    className="w-9 h-9 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-slate-400 hover:text-[#E11D48] hover:border-[#E11D48]/50 transition-colors"
+                    className="w-9 h-9 rounded-[12px] bg-white/[0.05] border border-[#E11D48]/35 flex items-center justify-center text-[#E11D48] hover:bg-[#E11D48] hover:text-white transition-colors"
                   >
                     <Icon className="w-4 h-4" />
                   </a>

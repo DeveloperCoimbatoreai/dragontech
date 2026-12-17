@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { ArrowUpRight, MessageCircle } from 'lucide-react'
+import { FileText, MessageCircle } from 'lucide-react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -9,6 +9,7 @@ import { Navbar } from './components/ui/Navbar'
 import { Footer } from './components/ui/Footer'
 import { QuoteDrawer } from './components/ui/QuoteDrawer'
 import { CookieBanner } from './components/ui/CookieBanner'
+import { ConstellationCanvas } from './components/ui/ConstellationCanvas'
 import { preloadEnterpriseImages } from './utils/cacheAndCookies'
 import { HomePage } from './pages/HomePage'
 import { AboutPage } from './pages/AboutPage'
@@ -24,6 +25,21 @@ function AppShell() {
   const [quoteOpen, setQuoteOpen] = useState(false)
   const [quotePreset, setQuotePreset] = useState<string | null>(null)
   const [curtainKey, setCurtainKey] = useState(0)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('dragon-theme')
+    return saved === 'light' ? 'light' : 'dark'
+  })
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.remove('dark', 'light')
+    root.classList.add(theme)
+    localStorage.setItem('dragon-theme', theme)
+  }, [theme])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  }, [])
 
   const lenisRef = useRef<Lenis | null>(null)
   const isFirstMount = useRef(true)
@@ -88,7 +104,15 @@ function AppShell() {
         </div>
       )}
 
-      <Navbar isDarkSection={headerDark} onOpenQuote={() => openQuote()} />
+      {/* Interactive Mouse & Drag Connected-Dots Constellation Canvas */}
+      <ConstellationCanvas theme={theme} />
+
+      <Navbar
+        theme={theme}
+        isDarkSection={headerDark}
+        onToggleTheme={toggleTheme}
+        onOpenQuote={() => openQuote()}
+      />
 
       <main className="relative z-10 min-h-screen">
         <Routes>
@@ -103,23 +127,25 @@ function AppShell() {
 
       <Footer onOpenQuote={openQuote} />
 
-      {/* Floating Bottom-Right CTA Bar */}
-      <div className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
+      {/* Floating Bottom-Right Horizontal Icon-Only CTA Bar with Pink/Crimson Glow */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-row items-center gap-3">
         <a
           href={DRAGON_COMPANY.socials.whatsapp}
           target="_blank"
           rel="noreferrer"
-          aria-label="WhatsApp Dragon TechSolutions"
-          className="w-12 h-12 rounded-full bg-[#0E1116] text-white border border-white/15 shadow-xl flex items-center justify-center hover:border-[#E11D48] hover:text-[#E11D48] transition-colors"
+          title="Message on WhatsApp"
+          aria-label="Message on WhatsApp"
+          className="w-12 h-12 rounded-[12px] bg-[#0B152A] text-[#E11D48] border border-[#E11D48]/45 shadow-[0_0_20px_rgba(225,29,72,0.45)] hover:shadow-[0_0_28px_rgba(225,29,72,0.8)] hover:scale-105 flex items-center justify-center transition-all"
         >
           <MessageCircle className="w-5 h-5" />
         </a>
         <button
           onClick={() => openQuote()}
-          className="btn-crimson inline-flex items-center gap-2 px-5 h-12 rounded-full text-xs font-mono-tech uppercase tracking-wider shadow-2xl cursor-pointer"
+          title="Request Quote"
+          aria-label="Request Quote"
+          className="w-12 h-12 rounded-[12px] bg-[#E11D48] text-white border border-rose-400/50 shadow-[0_0_22px_rgba(225,29,72,0.6)] hover:shadow-[0_0_32px_rgba(225,29,72,0.9)] hover:scale-105 flex items-center justify-center transition-all cursor-pointer"
         >
-          <span>Request Quote</span>
-          <ArrowUpRight className="w-4 h-4" />
+          <FileText className="w-5 h-5" />
         </button>
       </div>
 

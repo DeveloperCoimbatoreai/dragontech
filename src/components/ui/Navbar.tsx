@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 
 interface NavbarProps {
+  theme: 'dark' | 'light'
   isDarkSection: boolean
+  onToggleTheme: () => void
   onOpenQuote: () => void
 }
 
@@ -15,42 +17,43 @@ const NAV_LINKS = [
   { label: 'Contact', to: '/contact' },
 ]
 
-export function Navbar({ isDarkSection, onOpenQuote }: NavbarProps) {
+export function Navbar({ theme, isDarkSection, onToggleTheme, onOpenQuote }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const useDarkChrome = theme === 'dark' || isDarkSection
 
   return (
     <header className="fixed top-4 inset-x-0 z-40 transition-colors duration-300">
       <div className="site-container">
         <nav
           className={`rounded-2xl px-5 sm:px-7 h-20 sm:h-24 flex items-center justify-between transition-all duration-300 ${
-            isDarkSection ? 'liquid-glass-dark text-white' : 'liquid-glass-light text-[#0E1116]'
+            useDarkChrome
+              ? 'bg-[#0B152A]/85 backdrop-blur-xl border border-slate-700/40 text-white shadow-2xl'
+              : 'liquid-glass-light text-[#0E1116]'
           }`}
         >
-          {/* Official Dragon TechSolutions Logo — Larger, No White Box */}
+          {/* Official Transparent Dragon TechSolutions Logo */}
           <Link to="/" className="flex items-center group py-1">
             <img
-              src="/dragon-logo.png"
+              src={useDarkChrome ? '/dragon-logo-dark.png?v=3' : '/dragon-logo.png?v=3'}
               alt="Dragon TechSolutions"
-              className={`h-16 sm:h-20 w-auto object-contain scale-125 origin-left transition-all ${
-                isDarkSection ? 'brightness-0 invert' : 'mix-blend-multiply'
-              }`}
+              className="h-11 sm:h-14 w-auto object-contain transition-all"
             />
           </Link>
 
           {/* Desktop Route Links */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-1.5">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  `px-4 py-2 rounded-[12px] text-sm font-medium transition-all ${
                     isActive
-                      ? 'text-[#E11D48]'
-                      : isDarkSection
-                        ? 'text-slate-300 hover:text-white'
-                        : 'text-[#525B68] hover:text-[#0E1116]'
+                      ? 'bg-[#E11D48] text-white shadow-[0_0_18px_rgba(225,29,72,0.5)]'
+                      : useDarkChrome
+                        ? 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                        : 'text-[#525B68] hover:text-[#0E1116] hover:bg-black/[0.04]'
                   }`
                 }
               >
@@ -59,13 +62,27 @@ export function Navbar({ isDarkSection, onOpenQuote }: NavbarProps) {
             ))}
           </div>
 
-          {/* High-Contrast Dragon Crimson CTA + Mobile Toggle */}
-          <div className="flex items-center gap-3">
+          {/* Theme Toggle + CTA + Mobile Menu */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              title={theme === 'dark' ? 'Switch to Daylight Mode' : 'Switch to Dark Mode'}
+              aria-label={theme === 'dark' ? 'Switch to Daylight Mode' : 'Switch to Dark Mode'}
+              className={`w-10 h-10 rounded-[12px] border flex items-center justify-center transition-colors cursor-pointer text-[#E11D48] ${
+                useDarkChrome
+                  ? 'bg-white/[0.06] border-[#E11D48]/35 hover:bg-[#E11D48]/15'
+                  : 'bg-black/[0.04] border-[#E11D48]/30 hover:bg-[#E11D48]/10'
+              }`}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
             <button
               onClick={onOpenQuote}
-              className="btn-crimson hidden sm:inline-flex items-center px-5 py-2.5 rounded-xl text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
+              className="btn-crimson hidden sm:inline-flex items-center px-5 py-2.5 rounded-[12px] text-xs font-mono-tech uppercase tracking-wider cursor-pointer"
             >
-              Get a Quote
+              Enquiry
             </button>
 
             <button
@@ -82,7 +99,9 @@ export function Navbar({ isDarkSection, onOpenQuote }: NavbarProps) {
         {mobileOpen && (
           <div
             className={`md:hidden mt-2 rounded-2xl p-4 space-y-1.5 ${
-              isDarkSection ? 'liquid-glass-dark text-white' : 'liquid-glass-light text-[#0E1116]'
+              useDarkChrome
+                ? 'bg-[#0B152A]/95 backdrop-blur-xl border border-slate-700/40 text-white'
+                : 'liquid-glass-light text-[#0E1116]'
             }`}
           >
             {NAV_LINKS.map((link) => (
@@ -93,7 +112,7 @@ export function Navbar({ isDarkSection, onOpenQuote }: NavbarProps) {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   `block px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                    isActive ? 'text-[#E11D48]' : ''
+                    isActive ? (useDarkChrome ? 'text-sky-400' : 'text-[#E11D48]') : ''
                   }`
                 }
               >
@@ -105,9 +124,9 @@ export function Navbar({ isDarkSection, onOpenQuote }: NavbarProps) {
                 setMobileOpen(false)
                 onOpenQuote()
               }}
-              className="btn-crimson w-full py-2.5 rounded-xl text-sm mt-2"
+              className="btn-crimson w-full py-2.5 rounded-[12px] text-sm mt-2"
             >
-              Get a Quote
+              Enquiry
             </button>
           </div>
         )}
