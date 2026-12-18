@@ -95,39 +95,61 @@ export function Navbar({ theme, isDarkSection, onToggleTheme, onOpenQuote }: Nav
           </div>
         </nav>
 
-        {/* Mobile Menu */}
+        {/* Mobile Side Menu with Black Blend Backdrop */}
         {mobileOpen && (
-          <div
-            className={`md:hidden mt-2 rounded-2xl p-4 space-y-1.5 ${
-              useDarkChrome
-                ? 'bg-[#0B152A]/95 backdrop-blur-xl border border-slate-700/40 text-white'
-                : 'liquid-glass-light text-[#0E1116]'
-            }`}
-          >
-            {NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `block px-3.5 py-2.5 rounded-lg text-sm font-medium ${
-                    isActive ? (useDarkChrome ? 'text-sky-400' : 'text-[#E11D48]') : ''
-                  }`
-                }
+          <div className="md:hidden fixed inset-0 z-50 flex justify-end">
+            <div
+              className="absolute inset-0 bg-black/80 backdrop-blur-xl transition-opacity"
+              onClick={() => setMobileOpen(false)}
+            />
+            <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#060d1a]/95 border-l border-white/10 p-6 flex flex-col justify-between text-white shadow-2xl">
+              <div>
+                <div className="flex items-center justify-between pb-5 mb-5 border-b border-white/10">
+                  <img
+                    src="/dragon-logo-dark.png?v=3"
+                    alt="Dragon TechSolutions"
+                    className="h-10 w-auto object-contain"
+                  />
+                  <button
+                    onClick={() => setMobileOpen(false)}
+                    className="p-2 rounded-[12px] border border-white/15 text-slate-300 hover:text-white"
+                    aria-label="Close Menu"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  {NAV_LINKS.map((link) => (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      end={link.to === '/'}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        `block px-4 py-3 rounded-[12px] text-sm font-medium transition-all ${
+                          isActive
+                            ? 'bg-[#E11D48] text-white shadow-[0_0_16px_rgba(225,29,72,0.45)]'
+                            : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                        }`
+                      }
+                    >
+                      {link.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  setMobileOpen(false)
+                  onOpenQuote()
+                }}
+                className="btn-crimson w-full py-3 rounded-[12px] text-xs font-mono-tech uppercase tracking-wider"
               >
-                {link.label}
-              </NavLink>
-            ))}
-            <button
-              onClick={() => {
-                setMobileOpen(false)
-                onOpenQuote()
-              }}
-              className="btn-crimson w-full py-2.5 rounded-[12px] text-sm mt-2"
-            >
-              Enquiry
-            </button>
+                Enquiry
+              </button>
+            </div>
           </div>
         )}
       </div>

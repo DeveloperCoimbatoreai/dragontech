@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, CheckCircle2, ExternalLink, Quote } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CheckCircle2, Quote } from 'lucide-react'
 import {
   CLIENT_TESTIMONIAL,
+  DRAGON_COMPANY,
   MARQUEE_ITEMS,
   PILLARS,
   PRODUCT_FAMILIES,
@@ -129,41 +130,52 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
         className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden bg-white text-[#0E1116] hero-surface transition-colors duration-300"
       >
         <ConstellationCanvas contained />
-        <div className="site-container w-full relative z-10">
-          <div ref={heroTextRef} className="max-w-4xl relative z-10">
-            <h1 className="font-syne text-5xl sm:text-6xl lg:text-[80px] font-bold leading-[0.98] tracking-tight text-[#0E1116] mb-7">
+        <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center w-full relative z-10">
+          <div ref={heroTextRef} className="lg:col-span-6 relative z-10">
+            <div className="inline-flex items-center gap-2 font-mono-tech text-[11px] sm:text-xs uppercase tracking-[0.16em] text-[#E11D48] mb-5">
+              <span className="w-2 h-2 rounded-full bg-[#E11D48]" />
+              <span>{DRAGON_COMPANY.authorizedSubtitle}</span>
+            </div>
+
+            <h1 className="font-syne text-5xl sm:text-6xl lg:text-[72px] font-bold leading-[0.98] tracking-tight text-[#0E1116] mb-6">
               Seamless IT Integration for Every Industry.
             </h1>
 
-            <p className="text-base sm:text-lg lg:text-xl text-[#525B68] max-w-2xl leading-relaxed font-normal mb-10">
+            <p className="text-base sm:text-lg lg:text-xl text-[#525B68] max-w-xl leading-relaxed font-normal mb-9">
               Enterprise virtualization, hybrid cloud resilience, and ISO 27001:2002-certified
               security engineered by our in-house architects for over a decade.
             </p>
 
-            {/* Partner Link Buttons under Headline */}
+            {/* Partner Buttons -> Navigate directly to Enquiry Page */}
             <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="https://www.commandonetworks.com/gallery/social_media/switch"
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/contact?partner=Commando+Networks"
                 className="btn-crimson inline-flex items-center gap-2 px-6 py-4 rounded-[12px] text-sm sm:text-base font-medium"
               >
                 <span>Commando Networks</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
 
-              <a
-                href="https://www.cisco.com/site/in/en/partners/index.html"
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/contact?partner=Cisco+Partner"
                 className="liquid-glass-light inline-flex items-center gap-2 px-6 py-4 rounded-[12px] text-sm sm:text-base font-medium hover:border-[#E11D48] transition-colors"
               >
                 <span>Cisco Partner</span>
-                <ExternalLink className="w-4 h-4 text-[#E11D48]" />
-              </a>
+                <ArrowRight className="w-4 h-4 text-[#E11D48]" />
+              </Link>
             </div>
           </div>
-          <div ref={heroMediaRef} className="hidden" />
+
+          {/* Trailing Hero Showcase Image — Cleanly Styled for Both Light & Dark Modes */}
+          <div ref={heroMediaRef} className="lg:col-span-6 relative z-10 will-change-transform">
+            <div className="rounded-[12px] p-4 sm:p-6 liquid-glass-light border border-[#0E1116]/10 shadow-2xl">
+              <img
+                src={DRAGON_COMPANY.heroImage}
+                alt="Authorized Cisco & Commando Networks Enterprise Hardware"
+                className="w-full h-auto object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.28)]"
+              />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -207,30 +219,34 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICE_LAYERS.map((service) => (
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+            {SERVICE_LAYERS.map((service, idx) => (
               <Link
                 key={service.id}
                 to="/services"
-                className="group rounded-2xl overflow-hidden bg-[#151A22] border border-white/10 hover:border-[#E11D48] transition-all flex flex-col"
+                className={`${idx === SERVICE_LAYERS.length - 1 ? 'col-span-2 lg:col-span-2' : ''} group rounded-[12px] overflow-hidden bg-[#151A22] border border-white/10 hover:border-[#E11D48] transition-all flex flex-col`}
               >
                 <div className="aspect-[16/10] overflow-hidden bg-[#0E1116]">
                   <img
                     src={service.image}
                     alt={service.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                 </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
+                <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-display text-xl font-bold text-white mb-2 group-hover:text-[#E11D48] transition-colors">
+                    <h3 className="font-display text-sm sm:text-xl font-bold text-white mb-1.5 sm:mb-2 group-hover:text-[#E11D48] transition-colors">
                       {service.title}
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed">{service.shortDesc}</p>
+                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed line-clamp-3 sm:line-clamp-none">
+                      {service.shortDesc}
+                    </p>
                   </div>
-                  <div className="pt-4 mt-5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] uppercase tracking-wider text-slate-300">
-                    <span>Explore Capability</span>
-                    <ArrowUpRight className="w-4 h-4 text-[#E11D48]" />
+                  <div className="pt-3 sm:pt-4 mt-4 sm:mt-5 border-t border-white/10 flex items-center justify-between font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-300">
+                    <span>Explore</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E11D48]" />
                   </div>
                 </div>
               </Link>
@@ -341,7 +357,7 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
 
         <div
           ref={horizTrackRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row gap-6 site-container lg:max-w-none lg:px-12 will-change-transform"
+          className="grid grid-cols-2 lg:flex lg:flex-row gap-3 sm:gap-6 site-container lg:max-w-none lg:px-12 will-change-transform"
         >
           {PRODUCT_FAMILIES.map((prod) => (
             <Link
@@ -426,50 +442,50 @@ export function HomePage({ onHeaderDarkChange }: HomePageProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6">
           <Link
             to="/services"
-            className="group bg-[#0E1116] text-white rounded-3xl p-8 sm:p-12 flex flex-col justify-between min-h-[340px] border border-white/10 hover:border-[#E11D48] transition-all"
+            className="group bg-[#0E1116] text-white rounded-[12px] p-5 sm:p-12 flex flex-col justify-between min-h-[240px] sm:min-h-[340px] border border-white/10 hover:border-[#E11D48] transition-all"
           >
             <div>
-              <div className="flex items-center justify-between mb-6">
-                <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48]">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <span className="font-mono-tech text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#E11D48]">
                   WHAT WE DO
                 </span>
-                <ArrowUpRight className="w-6 h-6 text-slate-400 group-hover:text-[#E11D48] transition-colors" />
+                <ArrowUpRight className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-hover:text-[#E11D48] transition-colors" />
               </div>
-              <h3 className="font-syne text-3xl sm:text-4xl font-bold mb-4">
+              <h3 className="font-syne text-lg sm:text-4xl font-bold mb-2 sm:mb-4">
                 Modular Enterprise IT Services.
               </h3>
-              <p className="text-sm text-slate-400">
+              <p className="text-xs sm:text-sm text-slate-400">
                 IT Infrastructure, Cloud Services, Security Solutions, Systems Management &amp;
                 Unified Communications.
               </p>
             </div>
-            <div className="pt-6 mt-6 border-t border-white/10 font-mono-tech text-xs uppercase tracking-widest text-slate-300">
+            <div className="pt-4 sm:pt-6 mt-4 sm:mt-6 border-t border-white/10 font-mono-tech text-[10px] sm:text-xs uppercase tracking-widest text-slate-300">
               EXPLORE SERVICES →
             </div>
           </Link>
 
           <Link
             to="/products"
-            className="group bg-white text-[#0E1116] rounded-3xl p-8 sm:p-12 flex flex-col justify-between min-h-[340px] border border-[#0E1116]/12 hover:border-[#E11D48] transition-all"
+            className="group bg-white text-[#0E1116] rounded-[12px] p-5 sm:p-12 flex flex-col justify-between min-h-[240px] sm:min-h-[340px] border border-[#0E1116]/12 hover:border-[#E11D48] transition-all"
           >
             <div>
-              <div className="flex items-center justify-between mb-6">
-                <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48]">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <span className="font-mono-tech text-[10px] sm:text-xs uppercase tracking-[0.18em] text-[#E11D48]">
                   OUR PRODUCTS
                 </span>
-                <ArrowUpRight className="w-6 h-6 text-[#525B68] group-hover:text-[#E11D48] transition-colors" />
+                <ArrowUpRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#525B68] group-hover:text-[#E11D48] transition-colors" />
               </div>
-              <h3 className="font-syne text-3xl sm:text-4xl font-bold mb-4">
+              <h3 className="font-syne text-lg sm:text-4xl font-bold mb-2 sm:mb-4">
                 Enterprise Hardware &amp; Software Studio.
               </h3>
-              <p className="text-sm text-[#525B68]">
-                Servers &amp; Storage, Network Appliances, Email Solutions &amp; Antivirus Defense.
+              <p className="text-xs sm:text-sm text-[#525B68]">
+                Servers &amp; Storage, Network Appliances, Email Solutions, Antivirus &amp; Rentals.
               </p>
             </div>
-            <div className="pt-6 mt-6 border-t border-[#0E1116]/10 font-mono-tech text-xs uppercase tracking-widest text-[#525B68]">
+            <div className="pt-4 sm:pt-6 mt-4 sm:mt-6 border-t border-[#0E1116]/10 font-mono-tech text-[10px] sm:text-xs uppercase tracking-widest text-[#525B68]">
               EXPLORE PRODUCTS →
             </div>
           </Link>

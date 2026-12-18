@@ -76,16 +76,20 @@ export function AboutPage() {
           <h2 className="font-syne text-3xl sm:text-4xl font-bold">Over a Decade of Trust.</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {HERITAGE_TIMELINE.map((item) => (
             <div
               key={item.year}
-              className="bg-white rounded-2xl p-6 border border-[#0E1116]/10 flex flex-col justify-between"
+              className="bg-white rounded-[12px] p-4 sm:p-6 border border-[#0E1116]/10 flex flex-col justify-between"
             >
-              <div className="font-syne text-3xl font-bold text-[#E11D48] mb-5">{item.year}</div>
+              <div className="font-syne text-2xl sm:text-3xl font-bold text-[#E11D48] mb-3 sm:mb-5">
+                {item.year}
+              </div>
               <div>
-                <h3 className="font-display text-lg font-bold mb-2">{item.title}</h3>
-                <p className="text-sm text-[#525B68] leading-relaxed">{item.desc}</p>
+                <h3 className="font-display text-sm sm:text-lg font-bold mb-1.5 sm:mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#525B68] leading-relaxed">{item.desc}</p>
               </div>
             </div>
           ))}
@@ -181,12 +185,12 @@ export function AboutPage() {
           <h2 className="font-syne text-3xl sm:text-4xl font-bold">The 3 Metro Hubs.</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {METRO_HUBS.map((hub) => (
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+          {METRO_HUBS.map((hub, idx) => (
             <div
               key={hub.id}
               onMouseEnter={() => setActiveHub(hub.id)}
-              className={`bg-white rounded-2xl p-7 border transition-all space-y-4 ${
+              className={`${idx === METRO_HUBS.length - 1 ? 'col-span-2 md:col-span-1' : ''} bg-white rounded-[12px] p-4 sm:p-7 border transition-all space-y-3 sm:space-y-4 ${
                 activeHub === hub.id ? 'border-[#E11D48] shadow-md' : 'border-[#0E1116]/10'
               }`}
             >
@@ -203,9 +207,9 @@ export function AboutPage() {
               <div className="p-3 rounded-xl bg-[#F4F5F7] text-xs font-medium text-[#0E1116]">
                 {hub.supportHighlight}
               </div>
-              <div className="pt-3 border-t border-[#0E1116]/10 font-mono-tech text-xs text-[#525B68] space-y-1">
+              <div className="pt-3 border-t border-[#0E1116]/10 font-mono-tech text-[11px] sm:text-xs text-[#525B68] space-y-1">
                 <div>{hub.phone}</div>
-                <div>{hub.email}</div>
+                <div className="break-all">{hub.email}</div>
               </div>
             </div>
           ))}

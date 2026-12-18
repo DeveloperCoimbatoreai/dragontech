@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   ArrowRight,
   CheckCircle2,
@@ -23,8 +24,13 @@ const ALL_CHIPS = [
 ]
 
 export function ContactPage() {
-  const [need, setNeed] = useState(NEEDS[0])
-  const [chips, setChips] = useState<string[]>(['IT Infrastructure Management'])
+  const [searchParams] = useSearchParams()
+  const partnerParam = searchParams.get('partner')
+
+  const [need, setNeed] = useState(partnerParam ? 'Products' : NEEDS[0])
+  const [chips, setChips] = useState<string[]>(
+    partnerParam ? ['Network Appliances'] : ['IT Infrastructure Management']
+  )
   const [hub, setHub] = useState('Chennai')
   const [darkCardMode, setDarkCardMode] = useState(true)
   const [submitted, setSubmitted] = useState(false)
@@ -33,7 +39,16 @@ export function ContactPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [notes, setNotes] = useState('')
+  const [notes, setNotes] = useState(
+    partnerParam ? `Interested in ${partnerParam} enterprise solutions.` : ''
+  )
+
+  useEffect(() => {
+    if (partnerParam) {
+      setNeed('Products')
+      setNotes(`Interested in ${partnerParam} enterprise solutions.`)
+    }
+  }, [partnerParam])
 
   const toggleChip = (item: string) => {
     setChips((prev) => (prev.includes(item) ? prev.filter((x) => x !== item) : [...prev, item]))
@@ -42,15 +57,18 @@ export function ContactPage() {
   return (
     <div className="bg-[#F4F5F7] text-[#0E1116] pt-32 pb-24">
       <section className="site-container mb-12 max-w-3xl">
-        <div className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
-          DIRECT ENGINEERING DESK
+        <div className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.18em] text-[#E11D48] mb-3">
+          <span className="w-2 h-2 rounded-full bg-[#E11D48]" />
+          <span>{DRAGON_COMPANY.authorizedSubtitle}</span>
         </div>
         <h1 className="font-syne text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.02] mb-5">
           Start an Architecture Conversation.
         </h1>
         <p className="text-base sm:text-lg text-[#525B68]">
-          Select your scope below or reach our Chennai, Hyderabad, and Bangalore engineering hubs
-          directly.
+          Authorized partner with Cisco &amp; Commando Networks. Call{' '}
+          <strong className="text-[#0E1116]">{DRAGON_COMPANY.phone}</strong> or email{' '}
+          <strong className="text-[#0E1116]">{DRAGON_COMPANY.emails[0]}</strong> /{' '}
+          <strong className="text-[#0E1116]">{DRAGON_COMPANY.emails[1]}</strong>.
         </p>
       </section>
 

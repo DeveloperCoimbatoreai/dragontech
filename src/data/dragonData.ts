@@ -1,3 +1,47 @@
+export interface SubService {
+  title: string
+  description: string
+  icon:
+    | 'Briefcase'
+    | 'Layers'
+    | 'Cloud'
+    | 'HardDrive'
+    | 'Server'
+    | 'Network'
+    | 'Globe'
+    | 'Lock'
+    | 'ShieldAlert'
+    | 'Shield'
+    | 'Laptop'
+    | 'MailCheck'
+    | 'Database'
+    | 'Eye'
+    | 'Scale'
+    | 'RefreshCw'
+    | 'Gauge'
+    | 'TrendingUp'
+    | 'ArrowRightLeft'
+    | 'Workflow'
+    | 'Wrench'
+    | 'Cpu'
+    | 'Headphones'
+    | 'Video'
+    | 'Fish'
+    | 'FileSearch'
+    | 'Activity'
+    | 'ShieldCheck'
+    | 'GlobeLock'
+    | 'UserCheck'
+}
+
+export interface ServiceDomain {
+  id: string
+  title: string
+  tagline: string
+  image: string
+  services: SubService[]
+}
+
 export interface ServiceLayer {
   id: string
   title: string
@@ -6,6 +50,20 @@ export interface ServiceLayer {
   deliverables: string[]
   sla: string
   image: string
+}
+
+export interface ProductCatalogItem {
+  name: string
+  tag: string
+  image: string
+}
+
+export interface ProductCategory {
+  id: 'email' | 'servers' | 'network' | 'antivirus' | 'rental'
+  title: string
+  description: string
+  heroImage: string
+  items: ProductCatalogItem[]
 }
 
 export interface ProductFamily {
@@ -35,8 +93,11 @@ export const DRAGON_COMPANY = {
   legalName: 'Dragon TechSolutions Pvt. Ltd.',
   certification: 'ISO 27001:2002',
   experience: '10+ Years',
+  authorizedSubtitle: 'Authorized with Cisco & Commando Networks',
+  phone: '+91 44-46054287',
+  emails: ['enquiry@dragontechsolutions.com', 'Sales@dragontechsolutions.com'],
   copyright: '© 2026 Dragon TechSolutions Pvt. Ltd.',
-  heroImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2400&q=90',
+  heroImage: '/images/hero-commando.png',
   campusImage: '/images/about-campus.jpg',
   socials: {
     whatsapp: 'https://api.whatsapp.com/send/?phone=919342252587&text&type=phone_number&app_absent=0',
@@ -280,8 +341,8 @@ export const METRO_HUBS: MetroHub[] = [
     city: 'Chennai',
     role: 'Headquarters & NOC',
     address: 'Tidel Park Corridor, Taramani, Chennai, Tamil Nadu 600113',
-    phone: '+91 44 4812 9400',
-    email: 'chennai@dragontechsolutions.in',
+    phone: '+91 44-46054287',
+    email: 'enquiry@dragontechsolutions.com',
     supportHighlight: '24/7 Central NOC & Hardware Staging Lab',
     coords: '12.9896° N, 80.2484° E',
   },
@@ -290,8 +351,8 @@ export const METRO_HUBS: MetroHub[] = [
     city: 'Hyderabad',
     role: 'Regional Engineering Hub',
     address: 'HITEC City, Madhapur, Hyderabad, Telangana 500081',
-    phone: '+91 40 4918 7200',
-    email: 'hyderabad@dragontechsolutions.in',
+    phone: '+91 44-46054287',
+    email: 'Sales@dragontechsolutions.com',
     supportHighlight: 'Enterprise Cloud & Pharma/IT Audit Desk',
     coords: '17.4435° N, 78.3772° E',
   },
@@ -300,8 +361,8 @@ export const METRO_HUBS: MetroHub[] = [
     city: 'Bangalore',
     role: 'Cloud & Security Hub',
     address: 'Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103',
-    phone: '+91 80 4719 6300',
-    email: 'bangalore@dragontechsolutions.in',
+    phone: '+91 44-46054287',
+    email: 'enquiry@dragontechsolutions.com',
     supportHighlight: 'Zero-Trust SOC & Rapid Field Engineering',
     coords: '12.9279° N, 77.6762° E',
   },
@@ -323,4 +384,418 @@ export const MARQUEE_ITEMS = [
   'ZERO-TRUST CYBERSECURITY',
   'STRATEGIC IT AUDITS',
   '24/7 PROACTIVE NOC & SOC',
+]
+
+export const SERVICE_DOMAINS: ServiceDomain[] = [
+  {
+    id: 'it-infrastructure',
+    title: 'IT Infrastructure Management',
+    tagline: 'End-to-end datacenter, virtualization, cloud, storage, and high-speed enterprise networking.',
+    image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2000&q=90',
+    services: [
+      {
+        title: 'Outsource and Consulting',
+        description:
+          'We provide expert consulting and outsourcing services to streamline your IT infrastructure, ensuring seamless operations and cost-effective solutions.',
+        icon: 'Briefcase',
+      },
+      {
+        title: 'Virtualization Services',
+        description:
+          'Transform your IT environment with cutting-edge virtualization technologies that increase efficiency and reduce operational costs.',
+        icon: 'Layers',
+      },
+      {
+        title: 'Cloud Services',
+        description:
+          'Our cloud services offer scalable and secure solutions, allowing you to manage your business operations with maximum flexibility.',
+        icon: 'Cloud',
+      },
+      {
+        title: 'Storage Management',
+        description:
+          'Ensure your data is secure and accessible with our comprehensive storage management solutions, tailored to your business needs.',
+        icon: 'HardDrive',
+      },
+      {
+        title: 'Datacenter Services',
+        description:
+          'We design, implement, and manage data centers that optimize performance, reduce costs, and ensure high availability for your critical applications.',
+        icon: 'Server',
+      },
+      {
+        title: 'Networking',
+        description:
+          'Our networking solutions are built to ensure high-speed connectivity, security, and optimal performance across your organization.',
+        icon: 'Network',
+      },
+      {
+        title: 'Hosting Services',
+        description:
+          'We provide reliable and scalable hosting services that ensure uptime, security, and the flexibility to scale with your business.',
+        icon: 'Globe',
+      },
+    ],
+  },
+  {
+    id: 'security-architecture',
+    title: 'Infrastructure Security Architecture',
+    tagline: 'Multi-layered zero-trust controls, UTM defense, endpoint protection, and continuous risk governance.',
+    image: '/images/service-security.jpg',
+    services: [
+      {
+        title: 'Application & Information Security Controls',
+        description:
+          'We implement robust security measures to safeguard your applications and sensitive data against unauthorized access and attacks.',
+        icon: 'Lock',
+      },
+      {
+        title: 'Unified Threat Management',
+        description:
+          'A unified approach to protect your infrastructure from diverse threats through integrated solutions that enhance overall security.',
+        icon: 'ShieldAlert',
+      },
+      {
+        title: 'Network Security',
+        description:
+          'Ensure the protection of your network with comprehensive security solutions designed to detect, prevent, and respond to malicious threats.',
+        icon: 'Shield',
+      },
+      {
+        title: 'Endpoint Protection',
+        description:
+          'Protect all endpoints in your network from potential cyber threats, ensuring secure devices and user access across your organization.',
+        icon: 'Laptop',
+      },
+      {
+        title: 'Email & Web Security',
+        description:
+          'We provide advanced security for email and web traffic, preventing phishing, malware, and other cyberattacks.',
+        icon: 'MailCheck',
+      },
+      {
+        title: 'Data Protection',
+        description:
+          'We implement stringent data protection policies to ensure compliance with regulations and safeguard critical business data.',
+        icon: 'Database',
+      },
+      {
+        title: 'Surveillance',
+        description:
+          'Continuous monitoring of your IT environment to identify and mitigate potential security threats.',
+        icon: 'Eye',
+      },
+      {
+        title: 'Risk Management',
+        description:
+          'Our risk management solutions help you assess and mitigate risks, ensuring the protection of your IT infrastructure and business assets.',
+        icon: 'Scale',
+      },
+    ],
+  },
+  {
+    id: 'systems-management',
+    title: 'Systems Management Services',
+    tagline: 'Full system life-cycle governance, optimization, zero-disruption migrations, and patch automation.',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=90',
+    services: [
+      {
+        title: 'System Life-cycle Management',
+        description:
+          'Manage your IT systems throughout their entire life-cycle, from planning and installation to decommissioning.',
+        icon: 'RefreshCw',
+      },
+      {
+        title: 'System Optimization',
+        description:
+          'Maximize the performance of your IT systems through continuous optimization and fine-tuning for peak efficiency.',
+        icon: 'Gauge',
+      },
+      {
+        title: 'Capacity and Performance Planning',
+        description:
+          'Plan for future growth by ensuring your IT infrastructure can handle increased demands and performance requirements.',
+        icon: 'TrendingUp',
+      },
+      {
+        title: 'Migration Services',
+        description:
+          'We assist in migrating your IT systems, data, and applications to newer platforms with minimal disruption.',
+        icon: 'ArrowRightLeft',
+      },
+      {
+        title: 'Automation',
+        description:
+          'Automate routine IT processes and tasks to improve efficiency, reduce human error, and streamline operations.',
+        icon: 'Workflow',
+      },
+      {
+        title: 'Patch Management and Deployment',
+        description:
+          'Ensure your systems are up-to-date and secure with regular patch management and timely deployment.',
+        icon: 'Wrench',
+      },
+      {
+        title: 'Hardware Management',
+        description:
+          'We provide comprehensive hardware management solutions, from procurement to maintenance and disposal.',
+        icon: 'Cpu',
+      },
+    ],
+  },
+  {
+    id: 'communications-architecture',
+    title: 'Communications Architecture',
+    tagline: 'Enterprise call center infrastructure and high-definition video conferencing ecosystems.',
+    image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=90',
+    services: [
+      {
+        title: 'Call Center Solutions',
+        description:
+          'We offer advanced call center solutions to improve customer interactions and streamline support processes.',
+        icon: 'Headphones',
+      },
+      {
+        title: 'Video Conference Solutions',
+        description:
+          'Our video conferencing solutions enable seamless communication, collaboration, and engagement across teams and locations.',
+        icon: 'Video',
+      },
+    ],
+  },
+  {
+    id: 'security-operations',
+    title: 'IT Security Operations',
+    tagline: 'Proactive VA/PT audits, simulated phishing defense, SIEM event management, and system hardening.',
+    image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=2000&q=90',
+    services: [
+      {
+        title: 'Phishing Email Rollout',
+        description:
+          "We conduct simulated phishing attacks to raise awareness and improve your organization's defenses against phishing threats.",
+        icon: 'Fish',
+      },
+      {
+        title: 'VA/PT Assessment and Audit',
+        description:
+          'We perform Vulnerability Assessment and Penetration Testing (VA/PT) to identify and mitigate potential security vulnerabilities.',
+        icon: 'FileSearch',
+      },
+      {
+        title: 'Security Event Management',
+        description:
+          'Our event management solutions help you track, analyze, and respond to security incidents in real-time.',
+        icon: 'Activity',
+      },
+      {
+        title: 'System Hardening',
+        description:
+          'We strengthen your IT systems by applying security patches and best practices to reduce vulnerabilities and mitigate potential risks.',
+        icon: 'ShieldCheck',
+      },
+      {
+        title: 'Web Security',
+        description:
+          'We provide robust web security measures to protect your websites and online applications from cyber threats.',
+        icon: 'GlobeLock',
+      },
+      {
+        title: 'User Life-Cycle Management',
+        description:
+          'Our user life-cycle management solutions ensure secure user access throughout their employment, from onboarding to offboarding.',
+        icon: 'UserCheck',
+      },
+    ],
+  },
+]
+
+export const PRODUCT_CATALOG: ProductCategory[] = [
+  {
+    id: 'email',
+    title: 'Email Solutions',
+    description:
+      'Explore our professional email solutions to enhance communication and productivity for your organization.',
+    heroImage: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=2000&q=90',
+    items: [
+      {
+        name: 'Google Suite',
+        tag: 'Cloud Collaboration & Mail',
+        image: 'https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?auto=format&fit=crop&w=1400&q=85',
+      },
+      {
+        name: 'MS Office 365',
+        tag: 'Enterprise Productivity Suite',
+        image: 'https://images.unsplash.com/photo-1633419461186-7d40a38105ec?auto=format&fit=crop&w=1400&q=85',
+      },
+    ],
+  },
+  {
+    id: 'servers',
+    title: 'Servers and Storage',
+    description:
+      "Discover reliable servers and storage solutions from top brands to meet your organization's IT infrastructure needs.",
+    heroImage: 'https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=2000&q=90',
+    items: [
+      {
+        name: 'Dell',
+        tag: 'PowerEdge & PowerStore',
+        image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=85',
+      },
+      {
+        name: 'HP',
+        tag: 'HPE ProLiant & Nimble SAN',
+        image: 'https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=1400&q=85',
+      },
+      {
+        name: 'Lenovo',
+        tag: 'ThinkSystem & ThinkAgile',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85',
+      },
+    ],
+  },
+  {
+    id: 'network',
+    title: 'Network Appliances',
+    description:
+      'Secure your network with advanced appliances from industry-leading brands, ensuring optimal performance and protection.',
+    heroImage: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=2000&q=90',
+    items: [
+      {
+        name: 'SonicWall',
+        tag: 'Next-Gen Firewall & UTM',
+        image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1400&q=85',
+      },
+      {
+        name: 'Fortinet',
+        tag: 'FortiGate & Security Fabric',
+        image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=85',
+      },
+    ],
+  },
+  {
+    id: 'antivirus',
+    title: 'Antivirus Solutions',
+    description:
+      'Protect your devices and data from cyber threats with robust antivirus solutions from trusted brands.',
+    heroImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=2000&q=90',
+    items: [
+      {
+        name: 'Seqrite',
+        tag: 'Enterprise Endpoint Security',
+        image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=85',
+      },
+      {
+        name: 'Bitdefender',
+        tag: 'GravityZone XDR Defense',
+        image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1400&q=85',
+      },
+      {
+        name: 'Symantec',
+        tag: 'Endpoint Protection Suite',
+        image: '/images/service-security.jpg',
+      },
+    ],
+  },
+  {
+    id: 'rental',
+    title: 'Rental',
+    description:
+      'From servers to tablets, we offer rental solutions tailored to your operational demands.',
+    heroImage: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2000&q=90',
+    items: [
+      {
+        name: 'Servers',
+        tag: 'Rack & Tower Compute',
+        image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Storages',
+        tag: 'SAN / NAS Arrays',
+        image: 'https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Desktops & Workstations',
+        tag: 'CAD & Enterprise Towers',
+        image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Laptops',
+        tag: 'Business Fleet Notebooks',
+        image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Switches',
+        tag: 'Managed L2/L3 PoE',
+        image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Gaming PCs',
+        tag: 'High-GPU Render Rigs',
+        image: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Access Points',
+        tag: 'Enterprise Wi-Fi 6/6E',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Firewalls',
+        tag: 'Next-Gen Perimeter UTM',
+        image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Routers',
+        tag: 'Core & Branch SD-WAN',
+        image: 'https://images.unsplash.com/photo-1606904825846-647eb07f5be2?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'Android Tablets',
+        tag: 'Field & Kiosk Mobility',
+        image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        name: 'All Apple Products',
+        tag: 'MacBook, iMac, iPad & Studio',
+        image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=85',
+      },
+    ],
+  },
+]
+
+export const COMMANDO_GALLERY = [
+  {
+    id: 'switches',
+    category: 'Switches',
+    title: 'Commando Managed & PoE Switches',
+    desc: 'L2/L3 enterprise fiber & gigabit switching hardware engineered for zero-bottleneck campus backbones.',
+    image: '/images/commando/switches/switches-1.png',
+  },
+  {
+    id: 'wireless',
+    category: 'Wireless',
+    title: 'Commando Enterprise Wireless APs',
+    desc: 'High-density indoor & outdoor Wi-Fi 6 access points with centralized cloud/controller orchestration.',
+    image: '/images/commando/wireless/wireless-1.png',
+  },
+  {
+    id: 'routers',
+    category: 'Routers',
+    title: 'Commando Enterprise Routers',
+    desc: 'Multi-WAN SD-WAN & VPN routing appliances built for deterministic multi-branch connectivity.',
+    image: '/images/hero-commando.png',
+  },
+  {
+    id: 'gateways',
+    category: 'Gateways',
+    title: 'Commando Security Gateways',
+    desc: 'Unified threat management, captive portal, and hardware-accelerated firewall gateways.',
+    image: '/images/commando/gateways/gateways-1.png',
+  },
+  {
+    id: 'accessories',
+    category: 'Accessories',
+    title: 'Commando SFP+ Modules & Accessories',
+    desc: 'Optical transceivers, PoE injectors, rack-mount kits, and structured fiber connectivity accessories.',
+    image: '/images/commando/accessories/accessories-1.png',
+  },
 ]

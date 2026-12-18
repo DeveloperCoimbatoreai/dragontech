@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { FileText, MessageCircle } from 'lucide-react'
 import Lenis from 'lenis'
@@ -12,10 +12,17 @@ import { CookieBanner } from './components/ui/CookieBanner'
 import { ConstellationCanvas } from './components/ui/ConstellationCanvas'
 import { preloadEnterpriseImages } from './utils/cacheAndCookies'
 import { HomePage } from './pages/HomePage'
-import { AboutPage } from './pages/AboutPage'
-import { ServicesPage } from './pages/ServicesPage'
-import { ProductsPage } from './pages/ProductsPage'
-import { ContactPage } from './pages/ContactPage'
+
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+)
+const ProductsPage = lazy(() =>
+  import('./pages/ProductsPage').then((m) => ({ default: m.ProductsPage }))
+)
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+)
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -115,14 +122,16 @@ function AppShell() {
       />
 
       <main className="relative z-10 min-h-screen">
-        <Routes>
-          <Route path="/" element={<HomePage onHeaderDarkChange={setHeaderDark} />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/services" element={<ServicesPage onOpenQuote={openQuote} />} />
-          <Route path="/products" element={<ProductsPage onOpenQuote={openQuote} />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<HomePage onHeaderDarkChange={setHeaderDark} />} />
-        </Routes>
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <Routes>
+            <Route path="/" element={<HomePage onHeaderDarkChange={setHeaderDark} />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage onOpenQuote={openQuote} />} />
+            <Route path="/products" element={<ProductsPage onOpenQuote={openQuote} />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<HomePage onHeaderDarkChange={setHeaderDark} />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <Footer onOpenQuote={openQuote} />
