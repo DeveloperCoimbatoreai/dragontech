@@ -27,7 +27,7 @@ const API_BASE =
 const USER_SITE_URL =
   window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
     ? 'http://localhost:5173/products'
-    : 'https://demo5.site/products'
+    : 'https://dragon.demo5.site/products'
 const resolveImg = (url: string) => (url.startsWith('/') ? `${API_BASE}${url}` : url)
 const MAX_DESC = 600
 const MAX_FILE_BYTES = 5 * 1024 * 1024
