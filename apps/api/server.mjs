@@ -61,7 +61,7 @@ function saveBase64Image(dataUrl) {
   }
   const filename = `prod-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`
   fs.writeFileSync(path.join(UPLOADS_DIR, filename), buffer)
-  return `http://localhost:${PORT}/uploads/${filename}`
+  return `/uploads/${filename}`
 }
 
 function deleteUploadIfLocal(imageUrl) {

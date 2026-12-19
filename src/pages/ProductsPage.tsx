@@ -22,9 +22,14 @@ export function ProductsPage({ onOpenQuote }: ProductsPageProps) {
   const [commandoFilter, setCommandoFilter] = useState<'All' | AdminProductCategory>('All')
   const [loadingCommando, setLoadingCommando] = useState(true)
 
+  const API_BASE =
+    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://localhost:4000'
+      : ''
+
   useEffect(() => {
     let active = true
-    fetch('http://localhost:4000/api/products')
+    fetch(`${API_BASE}/api/products`)
       .then((res) => (res.ok ? res.json() : { products: [] }))
       .then((data) => {
         if (active) setLiveCommando(Array.isArray(data.products) ? data.products : [])
@@ -38,7 +43,7 @@ export function ProductsPage({ onOpenQuote }: ProductsPageProps) {
     return () => {
       active = false
     }
-  }, [])
+  }, [API_BASE])
 
   const filteredCommando =
     commandoFilter === 'All'
@@ -120,7 +125,7 @@ export function ProductsPage({ onOpenQuote }: ProductsPageProps) {
               >
                 <div className="relative aspect-[16/10] bg-[#0E1116] overflow-hidden">
                   <img
-                    src={item.imageUrl}
+                    src={item.imageUrl.startsWith('/') ? `${API_BASE}${item.imageUrl}` : item.imageUrl}
                     alt={item.name}
                     loading="lazy"
                     decoding="async"

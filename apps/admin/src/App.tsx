@@ -20,7 +20,15 @@ import {
   type ProductCategory,
 } from '../../../packages/types/src/product'
 
-const API_BASE = 'http://localhost:4000'
+const API_BASE =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:4000'
+    : ''
+const USER_SITE_URL =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:5173/products'
+    : 'https://demo5.site/products'
+const resolveImg = (url: string) => (url.startsWith('/') ? `${API_BASE}${url}` : url)
 const MAX_DESC = 600
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
@@ -427,7 +435,7 @@ export default function App() {
 
             <div className="pt-3 border-t border-white/10 space-y-2">
               <a
-                href="http://localhost:5173/products"
+                href={USER_SITE_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="w-full flex items-center justify-between px-3.5 py-2 rounded-[12px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono-tech uppercase tracking-wider text-slate-300"
@@ -502,7 +510,7 @@ export default function App() {
 
         <div className="pt-6 mt-6 border-t border-white/10 space-y-2.5">
           <a
-            href="http://localhost:5173/products"
+            href={USER_SITE_URL}
             target="_blank"
             rel="noreferrer"
             className="w-full flex items-center justify-between px-4 py-2.5 rounded-[12px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono-tech uppercase tracking-wider text-slate-300"
@@ -759,7 +767,7 @@ export default function App() {
                     <div>
                       <div className="aspect-[16/10] bg-[#060d1a] overflow-hidden">
                         <img
-                          src={prod.imageUrl}
+                          src={resolveImg(prod.imageUrl)}
                           alt={prod.name}
                           className="w-full h-full object-cover"
                         />
@@ -874,7 +882,7 @@ export default function App() {
                   Product Image (Optional Replacement)
                 </label>
                 <img
-                  src={editImageData || editing.imageUrl}
+                  src={editImageData || resolveImg(editing.imageUrl)}
                   alt={editName}
                   className="w-full h-44 object-cover rounded-[12px] border border-white/10 mb-2.5"
                 />
