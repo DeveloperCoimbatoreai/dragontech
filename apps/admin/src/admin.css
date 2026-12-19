@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #060d1a;
+    color: #f8fafc;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-syne {
+    font-family: 'Syne', 'Space Grotesk', sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+.btn-crimson {
+  background-color: #e11d48;
+  color: #ffffff;
+  font-weight: 500;
+  box-shadow: 0 10px 26px -8px rgba(225, 29, 72, 0.5);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-crimson:hover {
+  background-color: #be123c;
+  transform: translateY(-1px);
+}

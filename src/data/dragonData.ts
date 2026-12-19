@@ -56,6 +56,7 @@ export interface ProductCatalogItem {
   name: string
   tag: string
   image: string
+  isBrandLogo?: boolean
 }
 
 export interface ProductCategory {
@@ -620,12 +621,14 @@ export const PRODUCT_CATALOG: ProductCategory[] = [
       {
         name: 'Google Suite',
         tag: 'Cloud Collaboration & Mail',
-        image: 'https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/google-suite.png',
+        isBrandLogo: true,
       },
       {
         name: 'MS Office 365',
         tag: 'Enterprise Productivity Suite',
-        image: 'https://images.unsplash.com/photo-1633419461186-7d40a38105ec?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/office-365.png',
+        isBrandLogo: true,
       },
     ],
   },
@@ -639,17 +642,20 @@ export const PRODUCT_CATALOG: ProductCategory[] = [
       {
         name: 'Dell',
         tag: 'PowerEdge & PowerStore',
-        image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/dell.jpg',
+        isBrandLogo: true,
       },
       {
         name: 'HP',
         tag: 'HPE ProLiant & Nimble SAN',
-        image: 'https://images.unsplash.com/photo-1597852074816-d933c7d2b988?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/hp.jpg',
+        isBrandLogo: true,
       },
       {
         name: 'Lenovo',
         tag: 'ThinkSystem & ThinkAgile',
-        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/lenovo.png',
+        isBrandLogo: true,
       },
     ],
   },
@@ -663,12 +669,14 @@ export const PRODUCT_CATALOG: ProductCategory[] = [
       {
         name: 'SonicWall',
         tag: 'Next-Gen Firewall & UTM',
-        image: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/sonicwall.png',
+        isBrandLogo: true,
       },
       {
         name: 'Fortinet',
         tag: 'FortiGate & Security Fabric',
-        image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/fortinet.png',
+        isBrandLogo: true,
       },
     ],
   },
@@ -682,17 +690,20 @@ export const PRODUCT_CATALOG: ProductCategory[] = [
       {
         name: 'Seqrite',
         tag: 'Enterprise Endpoint Security',
-        image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/seqrite.png',
+        isBrandLogo: true,
       },
       {
         name: 'Bitdefender',
         tag: 'GravityZone XDR Defense',
-        image: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1400&q=85',
+        image: '/images/brands/bitdefender.png',
+        isBrandLogo: true,
       },
       {
         name: 'Symantec',
         tag: 'Endpoint Protection Suite',
-        image: '/images/service-security.jpg',
+        image: '/images/brands/symantec.png',
+        isBrandLogo: true,
       },
     ],
   },
